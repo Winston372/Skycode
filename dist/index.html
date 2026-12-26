@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雲島航記｜從零開始的程式冒險</title>
+<meta name="description" content="和領航狐小帆一起穿越五座雲島，寫 Python、訓練神經網路，守護島嶼之間的連線。">
+<link rel="preload" href="pip.webp" as="image"><link rel="icon" href="pip.webp">
+<link rel="preload" href="isles.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="v3.css">
+<link rel="stylesheet" href="stories.css">
+</head>
+<body>
+<header>
+<button id="logo" data-go="home" aria-label="雲島航記，返回地圖"><span class="mark"></span><span>雲島航記<small>SKYCODE</small></span></button>
+<nav aria-label="遊戲導覽">
+<button data-go="welcome"><i data-i="bulb"></i>新手教學</button>
+<button data-go="journal"><i data-i="book"></i>航行日誌</button>
+<button data-go="hangar"><i data-i="ship"></i>飛艇港</button>
+</nav>
+<div class="wallet"><button data-go="settings" class="gear" aria-label="設定"><i data-i="gear"></i></button></div>
+</header>
+<main>
+<div class="sea" id="sea">
+<div class="world">
+<img src="isles.webp" class="scene" alt="蔚藍天空中，風車、天文台、水晶、工廠與城堡五座浮島由航線相連。" draggable="false">
+<svg class="trails" viewBox="0 0 1672 941" preserveAspectRatio="none"><path d="M470 633 C189 613 192 387 409 318 M620 254 C771 191 756 372 904 404 M1110 456 C1092 617 937 693 1154 753 M1544 673 C1673 557 1435 509 1498 378"></path></svg>
+<div id="sparkles"></div><div id="nodes"></div>
+</div>
+</div>
+
+<aside id="quest"></aside>
+
+</main>
+<dialog id="modal" aria-labelledby="heading"><div id="panel"></div></dialog>
+<div id="msg" role="status"></div><div id="burst"></div>
+<script src="course.js"></script><script src="model.js"></script><script src="arcade.js"></script><script src="thinking.js"></script>
+<script src="flights.js"></script>
+<script src="simulation.js"></script>
+<script src="cockpit.js"></script>
+<script src="laboratory.js"></script>
+<script src="progress.js"></script>
+<script src="transfer.js"></script>
+<script src="sky.js"></script>
+<script src="cruise.js"></script>
+<script src="stories.js"></script>
+<script src="primer.js"></script>
+<script src="lessons.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

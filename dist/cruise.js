@@ -1,0 +1,191 @@
+'use strict';
+// Both the introductory scene and the reward flight have one owner of the render loop.
+function immersive(html,name){
+ cleanup();modal.className='immersion '+name;panel.innerHTML=html;
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;
+}
+function stillSky(){return state.still||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
+function skyLoop(canvas,paint,keys,onAway){
+ if(!canvas.getContext)return;
+ const art=skyPainter(canvas);let raf,previous=null;
+ function render(ms){
+  const delta=previous===null||document.hidden?0:Math.min(.2,(ms-previous)/1000);
+  previous=ms;
+  paint(art,delta);
+  raf=requestAnimationFrame(render)
+ }
+ const key=e=>{if(keys)keys(e)};
+ const resize=()=>art.resize();
+ const away=()=>{previous=null;onAway?.()};
+ window.addEventListener('blur',away);
+ window.addEventListener('resize',resize);
+ window.addEventListener('keydown',key);window.addEventListener('keyup',key);
+ releaseScreen=()=>{cancelAnimationFrame(raf);window.removeEventListener('blur',away);window.removeEventListener('resize',resize);window.removeEventListener('keydown',key);window.removeEventListener('keyup',key)};
+ render(0)
+}
+function welcome(replay=false){
+ immersive(`<div class="skyframe"><canvas id="harbour" aria-hidden="true"></canvas>
+ <button class="skyexit" id="mapSkip">前往地圖</button>
+ <div id="mast"></div>
+ <section class="letter" id="speechCard"><img src="pip.webp" alt="領航狐小帆">
+ <div id="introText" aria-live="polite"></div><div id="introAct"></div></section></div>`,'onboarding');
+ let step=replay?0:state.introStep||0,pos=[0,0,1,3][step]??0,t=0,flight=null;
+ const speech=$('#introText'),act=$('#introAct');
+ function quit(){state.welcomed=true;save();home()}
+ $('#mapSkip').onclick=quit;
+ function sail(to,next){
+  for(const b of $$('#introAct button'))b.disabled=true;
+  if(stillSky()||!$('#harbour').getContext){pos=to;step=next;sound('gem');draw();return}
+  flight={from:pos,to,next,started:performance.now()}
+ }
+ function draw(){
+  state.introStep=step;save();
+  const code=step===1||step===2;
+  $('#mast').innerHTML=code?`<h1 id="heading" class="firstCode"><span>right</span>(<b>${step===1?'1':'?'}</b>)</h1>`:
+   `<h1 id="heading" class="skyTitle">${step===0?'雲島航記':'抵達風車島'}</h1><div class="skyLatin">${step===0?'SKYCODE':'風 起 原 野'}</div>`;
+  const [name,msg,label]=[
+   ['領航狐小帆','嗨，帶我飛到右邊的風車島吧！跟著我點幾下，就能學會第一個指令。','開始教學'],
+   ['先看一行程式','程式是一串給電腦的指令。在這艘飛艇上，right 代表向右，括號裡的 1 代表一格。','執行 right(1)'],
+   ['換你掌舵','看到前面兩個金色航點嗎？要往右飛兩格，括號裡應該放哪個數字？',''],
+   ['你剛剛寫出了 right(2)','數字變了，距離也變了。再學往上飛，幫風車收集三顆星晶。','學往上飛']
+  ][step];
+  speech.innerHTML=`<b>${name}</b><p>${msg}</p>`;
+  act.innerHTML=step===2?[1,2,3].map(n=>`<button class="light" data-distance="${n}">${n}</button>`).join(''):`<button class="primary" id="introNext">${label}</button>`;
+  if(step===2)$$('[data-distance]').forEach(b=>b.onclick=()=>{
+   let n=+b.dataset.distance;
+   if(n!==2){speech.innerHTML=`<b>right(${n}) 會飛 ${n} 格</b><p>${n===1?'會停在第一個金色航點，還差一格。':'會超過最後一個航點一格。'}數一數，從船頭到碼頭有幾個金色航點？</p>`;return}
+   $('#mast b').textContent='2';speech.innerHTML='<b>right(2)</b><p>向右飛兩格，準備靠岸！</p>';sail(3,3)
+  });
+  else $('#introNext').onclick=()=>{
+   if(step===0){step=1;draw()}
+   else if(step===1)sail(1,2);
+   else{state.welcomed=true;state.introStep=0;save();from='';basicTour=true;launch(course[0][0])}
+  };
+  act.querySelector('button')?.focus({preventScroll:true})
+ }
+ draw();
+ skyLoop($('#harbour'),(a,dt)=>{
+  if(!stillSky())t+=dt;
+  if(flight){
+   const u=Math.min(1,Math.max(0,performance.now()-flight.started)/(360*(flight.to-flight.from)+350));
+   pos=flight.from+(flight.to-flight.from)*u*u*(3-2*u);
+   if(u>=1){step=flight.next;flight=null;sound('gem');draw()}
+  }
+  const w=a.w,h=a.h;
+  const cut=$('#speechCard').offsetTop/($('#harbour').clientHeight||1)*h;
+  const available=Math.max(h*.36,cut),y=available*.67;
+  const zx=Math.min(w*.00336,available*.0059,1.55),zs=Math.min(w*.0032,available*.006,1.55);
+  a.drawSky(t,0);
+  const land=w*.80;
+  a.islandArt(land,y+15*zx,zx,0,t);
+  const p=i=>w*.165+(land-67*zx-w*.165)*i/3;
+  if(step<3){
+   for(let x=p(0);x<p(3)-2;x+=5)a.rect(x,y,2,1,'#ffffffb3');
+   for(let j=1;j<=3;j++)if(pos<j-.15){
+    a.oval(p(j),y,4,4,'#16335a');a.oval(p(j),y,3,3,creamColor());
+    a.oval(p(j),y,2,2,step===1&&j>1?'#8bb9d4':'#ffb321')
+   }
+  }
+  a.airship(p(pos),y+Math.sin(t*1.65)*1.5,zs,t,flight?-.03:0)
+ });
+ function creamColor(){return '#fff6d9'}
+}
+// Normalized coordinates let touch, mouse and keyboard all steer the same airship.
+function newCrossing(index=-1){
+ const serial=Math.max(0,index);
+ const stars=Array.from({length:6},(_,k)=>({u:.12+k*.115,
+  y:[.43,.30,.43,.64,.54,.36,.55,.68][(k+serial*3)%8],taken:false}));
+ return {u:0,y:.50,v:0,aim:.50,stars,score:0,elapsed:0,paused:true,duration:index<0?16:11,landed:false}
+}
+function advanceCrossing(f,dt,axis=0){
+ if(f.paused||f.landed)return;
+ f.elapsed+=dt;f.u=Math.min(1,f.elapsed/f.duration);
+ if(f.u>.84)f.aim=.5;
+ else if(axis)f.aim=Math.min(.78,Math.max(.22,f.aim+axis*dt*.68));
+ f.v+=(84*(f.aim-f.y)-16*f.v)*dt;
+ f.y=Math.max(.21,Math.min(.79,f.y+f.v*dt));
+ for(let star of f.stars)if(!star.taken&&Math.abs(f.u-star.u)<.029&&Math.abs(f.y-star.y)<.085){
+  star.taken=true;f.score++
+ }
+ if(f.u>=1)f.landed=true
+}
+function cruise(next=null,m=null){
+ const index=m?missions.indexOf(m):-1,kind=next?.i<5?next.i:m?.i<5?m.i:Math.floor(Math.random()*5);
+ const dest=next?(m.i===next.i?'下一站 · '+next.title:islands[kind][0]):m?'雲島港':islands[kind][0];
+ const f=newCrossing(index);
+ const k=m?.id||'sky';
+ f.duration=m&&m.i!==next?.i?15:m?11:16;
+ immersive(`<div class="skyframe"><canvas id="skyRide" aria-label="飛艇會自動前進，上下移動收集星光"></canvas>
+ <div class="rideHud"><h2 id="heading">${dest}</h2><b id="caught">${pixel('star')} 0 / 6</b><button id="hold" hidden>暫停</button><button id="coast">${m?'直接抵達':'回到地圖'}</button></div>
+ <div class="travelLine"><i id="travelBar"></i></div>
+ <div class="cruiseNote" id="rideCard"></div>
+ <div id="rudder" hidden><button aria-label="往上飛" id="rise">上升</button><button aria-label="往下飛" id="sink">下降</button></div>
+ </div>`,'skyJourney');
+ const canvas=$('#skyRide'),card=$('#rideCard');
+ let t=0,direction=0,dragging=false,done=false,sparks=[],old=0;
+ function onward(){from='';if(next)return launch(next);if(m&&missions.every(passed))return examPage();home()}
+ function pause(){
+  if(done)return;
+  f.paused=true;direction=0;dragging=false;
+  $('#hold').hidden=true;$('#rudder').hidden=true;card.hidden=false;
+  card.innerHTML=`<h2>${f.elapsed?'暫停飛行':'這一段，你來開！'}</h2><p>飛艇會自己前進。上下拖曳或按方向鍵，沿途收集星光。漏掉也能抵達。</p><button class="primary" id="beginRide">${f.elapsed?'繼續飛行':'起飛'}</button>`;
+  $('#beginRide').onclick=()=>{card.hidden=true;$('#hold').hidden=false;$('#rudder').hidden=false;f.paused=false;$('#hold').focus({preventScroll:true})};
+  $('#beginRide').focus({preventScroll:true})
+ }
+ function land(){
+  done=true;$('#hold').hidden=true;$('#rudder').hidden=true;card.hidden=false;
+  state.skies??={};state.skies[k]=Math.max(f.score,state.skies[k]||0);save();sound('win');
+  card.innerHTML=`<h2>平安抵達！</h2><p>這趟接住了 ${f.score} 顆星光　·　最佳 ${state.skies[k]} / 6</p><div><button class="link" id="againRide">再飛一次</button><button class="primary" id="disembark">${next?'進入下一關':m&&missions.every(passed)?'實作挑戰':'回到地圖'}</button></div>`;
+  $('#disembark').onclick=onward;$('#againRide').onclick=()=>cruise(next,m);
+  $('#coast').hidden=true;$('#disembark').focus({preventScroll:true})
+ }
+ $('#coast').onclick=onward;$('#hold').onclick=pause;pause();
+ const aim=e=>{const r=canvas.getBoundingClientRect();f.aim=Math.max(.22,Math.min(.78,(e.clientY-r.top)/r.height))};
+ canvas.onpointerdown=e=>{if(f.paused||done)return;canvas.setPointerCapture(e.pointerId);dragging=true;aim(e)};
+ canvas.onpointermove=e=>{if(dragging)aim(e)};
+ canvas.onpointerup=canvas.onpointercancel=()=>dragging=false;
+ for(let [id,dir] of [['rise',-1],['sink',1]]){
+  let el=$('#'+id);
+  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);direction=dir;f.aim=Math.max(.22,Math.min(.78,f.aim+dir*.075))};
+  el.onpointerup=el.onpointercancel=el.onlostpointercapture=()=>direction=0;
+  el.onclick=e=>{if(e.detail===0)f.aim=Math.max(.22,Math.min(.78,f.aim+dir*.11))}
+ }
+ skyLoop(canvas,(a,dt)=>{
+   if(document.hidden&&!done&&!f.paused)pause();
+   if(!f.paused&&!done)t+=dt;
+   const w=a.w,h=a.h,slow=stillSky();
+   for(let left=dt;left>0;left-=.025)advanceCrossing(f,Math.min(left,.025),direction);
+   a.drawSky(slow?0:t,slow?0:f.u*640,kind);
+   const s=Math.min(w/310,h/188,1.4),z=Math.min(w/320,h/200,1.4);
+   const end=Math.max(0,(f.u-.76)/.24),dock=w*(1.26-.48*end);
+   const shipX=w*.20+end*(w*.58-70*z),shipY=h*f.y;
+   if(f.u<.18)a.islandArt(w*(.02-2*f.u),h*.69,z*.8,m?.i??0,t);
+   a.islandArt(dock,h*.5+17*z,z,kind,t);
+   const horizon=w*2.9;
+   for(let star of f.stars){
+    let x=w*.20+(star.u-f.u)*horizon;
+    if(x<-16||x>w+16)continue;
+    if(!star.taken)a.star(x,h*star.y,t);
+    if(star.taken&&!star.twinkled){
+     star.twinkled=true;
+     for(let j=0;j<9;j++)sparks.push({x,y:h*star.y,a:j*.7,life:1})
+    }
+   }
+   if(f.score>old){old=f.score;sound('gem');$('#caught').innerHTML=pixel('star')+' '+old+' / 6'}
+   if(!slow)for(let p of sparks){
+    if(!f.paused)p.life-=dt*2.4;
+    const q=(1-p.life)*32;
+    a.rect(p.x+Math.cos(p.a)*q,p.y+Math.sin(p.a)*q,2,2,p.life>.45?'#ffcb44':'#fff')
+   }
+   sparks=sparks.filter(p=>p.life>0);
+   a.airship(shipX,shipY,s,t,slow?0:Math.min(.19,Math.max(-.19,f.v*.18)));
+   $('#travelBar').style.width=f.u*100+'%';
+   if(f.landed&&!done)land()
+ },e=>{
+  if(done||f.paused)return;
+  let dir=({ArrowUp:-1,ArrowDown:1,w:-1,s:1})[e.key];
+  if(dir){e.preventDefault();direction=e.type==='keydown'?dir:0;if(direction&&!e.repeat)f.aim=Math.max(.22,Math.min(.78,f.aim+dir*.075))}
+  if(e.key==='p'&&e.type==='keydown')pause()
+ },()=>{if(!f.paused&&!done)pause()});
+}

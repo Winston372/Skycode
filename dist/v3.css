@@ -1,0 +1,169 @@
+/* The harbour, short tutorials and the reward ride have one action in focus. */
+:root{--focus:#163055;--shell:#fff5d9}
+#sparkles{display:none}
+body:has(dialog[open]) main,body:has(dialog[open]) header{pointer-events:none}
+dialog::backdrop{background:#0b224cb8;backdrop-filter:blur(5px)}
+body:has(dialog.immersion[open]) header,body:has(dialog.immersion[open]) main{visibility:hidden}
+nav{gap:clamp(8px,3vw,44px)}
+header nav button{color:#274260}
+header nav button:hover{color:#a93214}
+nav button .icon{width:1.25em;height:1.25em}
+nav button .sprite{width:1.63em}
+#quest .fox,.pin,.trails path{animation:none}
+.isle:not(.current):not(.open) .sign{color:#e3eff8;background:#283e62;box-shadow:0 2px #112544aa;border:2px solid #172c4f}
+.immersion[open]{margin:0;width:100%;max-width:none;height:100dvh;max-height:100dvh;inset:0;overflow:hidden;border:0;box-shadow:none;background:#50b7e8;animation:none}
+.immersion::backdrop{background:#50b7e8;backdrop-filter:none}
+.immersion #panel,.skyframe{width:100%;height:100%}
+.skyframe{isolation:isolate;position:relative;overflow:hidden}
+.skyframe canvas{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;z-index:-1}
+.skyexit,.rideHud button{font-size:1rem;line-height:1.4;padding:.5em 1em;min-height:43px;background:#1a3559;color:white;border:2px solid #122443;box-shadow:inset 0 2px #516e96,0 2px #11254644}
+.skyexit{position:absolute;top:max(20px,env(safe-area-inset-top));right:clamp(14px,3vw,65px);z-index:2}
+#mast{position:absolute;left:0;right:0;top:clamp(38px,9.4dvh,136px);display:grid;justify-items:center;pointer-events:none}
+.skyTitle{margin:0;font-weight:1000;letter-spacing:.081em;text-indent:.081em;line-height:1.18;color:#fff6c5;font-size:clamp(3.4rem,min(7.8vw,11vh),8.75rem);
+ -webkit-text-stroke:.072em #14264a;paint-order:stroke fill;text-shadow:0 .045em #ffb344,0 .08em #a34630,0 .118em #182449,.043em .13em #182449,-.04em .13em #182449}
+.skyLatin{margin-top:clamp(14px,2.1vh,30px);font:900 clamp(1rem,1.55vw,1.65rem)/1.3 monospace;letter-spacing:.43em;color:#fff7d4;text-indent:.43em;background:#1d3159;padding:.17em 1em .21em;box-shadow:inset 0 -3px #101f43;position:relative}
+.skyLatin:before,.skyLatin:after{content:'';position:absolute;background:#ffe9a0;height:.25em;width:1.4em;left:-1.7em;top:43%;box-shadow:0 3px #173050}
+.skyLatin:after{left:auto;right:-1.7em}
+.firstCode{font:800 clamp(2.25rem,4.5vw,4.4rem)/1.3 Consolas,monospace;margin:0;padding:.16em .6em .22em;background:#172950;color:white;box-shadow:inset 0 4px #435b8c,0 5px #101e3c;border:3px solid #111d3c}
+.firstCode span{color:#8bf2e1}
+.firstCode b{color:#ffda66}
+.letter{position:absolute;width:min(86vw,920px);bottom:clamp(28px,8.6dvh,105px);left:50%;transform:translateX(-50%);display:grid;align-items:center;grid-template-columns:100px minmax(0,1fr) auto;gap:22px;padding:23px 27px 25px 22px;
+ background:#fff5d9;border:4px solid #16234a;box-shadow:inset 0 4px #fffdf0,inset 0 -6px #edca89,0 6px #152849a6}
+.letter:before,.letter:after{content:'';position:absolute;top:7px;width:6px;height:6px;background:#e2b467;box-shadow:inset 0 -2px #9e693d}
+.letter:before{left:7px}.letter:after{right:7px}
+.letter img,.explain img{display:block;width:100%;image-rendering:pixelated}
+#introText{font-weight:600;font-size:clamp(1.08rem,1.4vw,1.31rem);line-height:1.68}
+#introText b{font-size:1em;color:#963d20}
+#introText p{margin:.16em 0 0}
+#introAct{display:flex;align-items:center;justify-content:center;gap:9px}
+#introAct button{font-weight:900;font-size:clamp(1rem,1.48vw,1.28rem);min-height:54px;padding:.6em 1em .74em;white-space:nowrap}
+#introAct .light{font-size:1.3rem;min-width:48px;padding:7px 13px 10px}
+.rideHud{position:absolute;top:18px;left:3%;right:3%;display:flex;align-items:center;gap:12px;pointer-events:none}
+.rideHud button{pointer-events:auto}
+.rideHud h2,.rideHud b{font-weight:900;font-size:clamp(1rem,1.5vw,1.25rem);color:white;background:#192949;padding:7px 13px;margin:0;box-shadow:0 3px #121d37}
+.rideHud b{margin-right:auto;white-space:nowrap}
+.rideHud b .icon{width:1em;height:1em;vertical-align:-2px}
+.travelLine{position:absolute;inset:0 0 auto;height:6px;background:#243966}
+.travelLine i{display:block;height:100%;background:#ffce54}
+.cruiseNote{position:absolute;left:50%;transform:translateX(-50%);bottom:8vh;text-align:center;width:min(92vw,590px);background:#fff5d9;padding:19px 26px 25px;border:4px solid #17264d;box-shadow:inset 0 -4px #eac38b,0 5px #15244677}
+.cruiseNote h2{margin:0;font-size:1.5rem}
+.cruiseNote p{font-size:1.08rem;margin:10px 0 17px;line-height:1.65}
+.cruiseNote .link{margin-right:24px}
+#rudder{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:5%;right:5%;display:flex;justify-content:space-between;pointer-events:none;user-select:none;-webkit-user-select:none}
+#rudder button{pointer-events:auto;touch-action:none;color:#fff;background:#152e55ed;box-shadow:inset 0 2px #6278aa,0 4px #101f43;border:3px solid #152341;font-size:1.12rem;padding:.65em 1.6em}
+#rudder button:active{background:#186779}
+#seed{max-width:530px;margin:auto}
+.seedTop,.learnerNav,.relearn,.winStars{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.seedTop{margin-bottom:12px;font-size:1.1rem}
+#firstBoard,#littleRoute{width:min(90%,40vh,405px);margin:0 auto;display:grid}
+#littleRoute{width:min(75%,31vh,340px)}
+#seedAsk,.ask,.explain p,.tutor h3{font-size:clamp(1.05rem,1.46vw,1.23rem);line-height:1.7;font-weight:650;margin:0}
+#seedAsk,.ask{margin:14px 0}
+.sequence{display:flex;gap:8px;justify-content:center;margin-top:15px}
+.sequence code{flex:1;background:#dbefec;padding:4px;text-align:center;font-weight:700;border:2px solid #86bdc3}
+.sequence .await{background:#ffda83;border:2px dashed #b66a20}
+.choices{display:flex;flex-wrap:wrap;gap:13px;align-items:center;justify-content:center;margin:16px 0 7px}
+.choices .light,.choices .primary{min-height:51px;font-size:1.08rem;min-width:116px;max-width:100%;overflow-wrap:anywhere}
+.choices .light{background:#fffdf6;padding:9px 22px 11px}
+.choices .rethink{background:#e4d9bc;color:#655947;box-shadow:none}
+.choices .light:hover{background:#fff2be}
+.choices .link{padding:10px}
+#slotSet .light,#seed .choices .light{font-family:Consolas,monospace}
+.chapterDots{display:flex;gap:6px;margin-bottom:21px}
+.chapterDots i{display:block;height:6px;flex:1;background:#e5d6b0}
+.chapterDots .on{background:#268591}
+.explain{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:19px;margin:3px 0 16px}
+.demo{background:#172747;color:#fff9e2;padding:20px 24px;margin:22px 0;box-shadow:inset 0 -4px #0d1938;line-height:1.6;font-size:clamp(1rem,1.65vw,1.33rem);font-weight:600;white-space:pre-wrap;word-break:normal;tab-size:4}
+.buildCode mark{background:#ffda68;color:#16234a;font-weight:800;outline:2px solid #ffda68}
+.buildCode b{color:#81edd0}
+.buildCode span{color:#9cbbd2}
+.reply:empty{display:none}
+.reply:not(:empty){margin:21px 0 0;font-size:1rem;line-height:1.7;background:#ffebc1;border-left:4px solid #d88936;padding:11px 15px;font-weight:650}
+.reply.good:not(:empty){background:#d4f6e5;border-color:#258676}
+.prediction{font-weight:800;padding:.5em .7em;color:#14554c}
+.learnerNav,.relearn{margin-top:23px;border-top:1px solid #dfcda4;padding-top:10px}
+.learnerNav button,.relearn button{font-size:.94rem;line-height:1.6;letter-spacing:0;color:#386077;min-height:34px}
+.learnerNav button:not(.link){font-weight:600}
+.relearn{margin:9px 0 0;justify-content:flex-start;gap:20px;border:0}
+.winStars{justify-content:center;font-size:.98rem}
+.voyageWin details{margin-top:26px}
+.portLabel{text-align:center;padding-top:13px;border-top:2px dashed #e7cb91}
+.portLabel b{font-size:1.15rem}
+.voyageWin .primary .icon{width:2.15em;height:1.44em}
+.extraTools .insert{margin:10px 0}
+@media(max-width:900px){
+ .letter{width:92vw;grid-template-columns:80px minmax(0,1fr) auto;gap:17px;padding:18px}
+ #introAct button{padding:.6em .9em}
+}
+@media(max-width:760px){
+ .letter{grid-template-columns:64px 1fr;padding:17px 18px 20px;gap:12px;bottom:max(5dvh,24px,env(safe-area-inset-bottom))}
+ #introAct{grid-column:1/-1;padding-top:2px}
+ #introAct .primary{min-height:49px;width:100%;max-width:380px}
+ #introText{font-size:1rem;line-height:1.56}
+ .skyexit{top:max(12px,env(safe-area-inset-top));right:12px;font-size:.9rem;min-height:37px}
+ #mast{top:max(65px,11dvh)}
+ .skyTitle{font-size:clamp(2.7rem,12vw,4.1rem)}
+ .skyLatin{font-size:.95rem;margin-top:15px}
+ .rideHud{gap:6px;top:14px;flex-wrap:wrap;justify-content:flex-end}
+ .rideHud h2,.rideHud b,.rideHud button{font-size:.9rem;padding:7px}
+ .rideHud h2{max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .rideHud button{min-height:37px}
+ .cruiseNote{padding:15px 17px 20px;bottom:5dvh}
+ .cruiseNote p{font-size:1rem}
+ .explain{grid-template-columns:46px 1fr;gap:12px}
+ .explain p,#seedAsk,.ask{font-size:1rem}
+ .choices{gap:10px;margin:14px 0 8px}
+ .choices .light,.choices .primary{min-width:75px;min-height:47px;font-size:1rem;padding:9px 15px}
+ .demo{font-size:1rem;margin:15px 0;padding:14px}
+ #littleRoute{width:min(75%,26dvh)}
+ .chapterDots{margin-bottom:14px}
+ .learnerNav{margin-top:15px;padding-top:7px}
+ .tutor h3{font-size:1.08rem}
+ .sequence code{font-size:.95rem}
+ #firstBoard{width:min(96%,37dvh)}
+}
+@media(max-width:800px) and (min-height:511px){
+ :root{--head:99px}nav{height:45px}
+ .wallet button.gear{border:0}
+ header{align-items:flex-start;padding-top:0}
+ header .wallet{height:52px}
+}
+@media(max-height:620px) and (orientation:portrait){
+ #mast{top:51px}.skyTitle{font-size:2.45rem}.skyLatin{display:none}
+ .letter{padding:12px 14px 17px;bottom:15px;grid-template-columns:48px 1fr;gap:8px}
+ .letter p{line-height:1.42}
+}
+@media(max-height:555px) and (orientation:landscape){
+ #mast{top:12px}.skyTitle,.firstCode{font-size:clamp(1.8rem,9.3vh,3.1rem)}.skyLatin{display:none}
+ .letter{grid-template-columns:55px 1fr auto;bottom:12px;gap:13px;padding:10px 15px 14px;width:94vw}
+ #introAct{grid-column:auto}
+ #introText{font-size:1rem;line-height:1.4}
+ #introText b{display:none}
+ #introAct button{min-height:40px}
+ .skyexit{top:8px;font-size:.9rem;min-height:35px}
+ .cruiseNote{bottom:14px;padding:10px 14px 16px}
+ .cruiseNote h2{font-size:1.14rem}.cruiseNote p{font-size:1rem;margin:6px 0 10px}
+ #seed{display:grid;grid-template-columns:1fr 1.15fr;gap:10px}
+ #firstBoard{grid-row:1/5;margin:auto;width:100%}
+ #seedAsk,.sequence,.seedTop{margin:0}
+}
+
+
+#littleRoute .here .icon{width:91%;height:auto;opacity:1}
+#tryType label,.guidedHint{display:block;font-size:1rem;font-weight:600;line-height:1.6}
+#tryType .typeLine{display:flex;gap:10px;margin:12px 0;align-items:center}
+#tryType .typeLine input{flex:1;min-width:0;border:2px solid #28537c;border-radius:0;font:600 1.25rem/1.25 Consolas,monospace}
+#tryType button{white-space:nowrap;min-height:44px}
+#tryType .link{padding-inline:3px}
+.guidedHint{text-align:center;color:#316176}
+.buildCode{overflow-wrap:anywhere}
+@media(max-width:430px){
+ #tryType .typeLine{gap:7px;flex-wrap:wrap}
+ #tryType .typeLine input{min-width:120px}
+ #tryType button{padding-inline:12px}
+ .tutor .buildCode{padding:12px 9px;font-size:.94rem}
+}
+
+
+#locatePart{display:block;font-size:1rem;margin:8px 0 3px;padding:8px 14px}
+#src::selection{background:#ffe181;color:#16264a}

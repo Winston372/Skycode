@@ -1,0 +1,73 @@
+/* Illustrated demonstrations and single-action practice. */
+dialog:has(.walkthrough){max-width:min(94vw,654px)}
+dialog:has(.walkthrough) .inside{padding:18px 24px 16px}
+.stepRibbon{display:flex;gap:5px;margin:0 0 14px}
+.stepRibbon i{height:6px;background:#e6d2a4;flex:1}
+.stepRibbon .on{background:#187a80}
+.netScene,.modelScene{overflow:hidden;border:3px solid #182545;background:#182545}
+.netScene svg{width:100%;height:auto;display:block}
+.sceneNames{padding:6px 8% 7px;display:flex;align-items:center;justify-content:space-between;color:#ffefbc;font-size:1rem;font-weight:800;letter-spacing:.05em}
+.modelScene{display:grid;align-content:center;text-align:center;justify-items:center;min-height:158px;gap:10px;color:#f7f6df;background:linear-gradient(#243c64,#162346);box-shadow:inset 0 4px #455f82}
+.modelScene span{display:inline-flex;gap:10px;align-items:center;font-size:1rem;font-weight:700;color:#fbd478}
+.modelScene .icon{width:1.55rem;height:1.55rem}
+.modelScene strong{font:700 clamp(1.12rem,4vw,1.54rem)/1.55 Consolas,monospace;white-space:pre-line}
+.walkthrough .fieldTalk{display:grid;grid-template-columns:65px 1fr;gap:15px;align-items:center;margin:18px 0}
+.fieldTalk img{display:block;width:100%;image-rendering:pixelated}
+.fieldTalk p,.walkthrough .fieldTalk p{margin:0;font-size:1.13rem;font-weight:650;line-height:1.7;text-wrap:pretty}
+.stageButtons{display:flex;gap:12px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+.stageButtons button{font-size:1.07rem;font-weight:800;padding:10px 16px 13px;min-height:52px}
+.stageButtons .primary{min-width:56%;max-width:100%}
+.stageButtons .light{flex:1 1 205px;line-height:1.35;letter-spacing:.012em}
+.stageButtons .rethink{background:#eadfbf;color:#665b48;box-shadow:none}
+#fieldReply:empty{display:none}
+#fieldReply{border-left:5px solid #c47b2c;background:#ffebbc;padding:10px 14px;color:#763812;line-height:1.6;font-size:1rem;margin:19px 0 4px;font-weight:650}
+.stageLinks{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 0;flex-wrap:wrap}
+.stageLinks button{font-size:.975rem;padding:5px 0;min-height:38px;color:#265676;text-decoration:underline;text-underline-offset:4px}
+.stageLinks:has(>span:only-child){display:none}
+.termShelf{border:none;border-top:2px dashed #d4bd88;padding:11px 0 1px;margin:6px 0 0;background:none;font-size:1rem}
+.termShelf summary{color:#284866;font-size:1rem;font-weight:750;line-height:1.65;cursor:pointer}
+.termShelf .termItem{background:#fffbe9;border:1px solid #e0cd9f;padding:9px 12px;margin:8px 0 0}
+.termItem summary b{color:#187170;float:right;margin-left:6px}
+.termItem p,.inside .termItem p{margin:8px 0 2px;font-size:1rem;line-height:1.62}
+.inside .scopeNote{color:#4f5e68;font-size:.91rem;line-height:1.6;margin:10px 0 3px}
+.modelScene+.fieldTalk{min-height:88px}
+.netScene .stampIn{animation:riseMark .36s steps(5) both}
+.netScene .mailOut{animation:leaveMail 1s steps(30) both}
+.netScene .mailBack{animation:returnMail 1s steps(30) both}
+@keyframes riseMark{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes leaveMail{0%{transform:translate(-63px,0)}50%{transform:translate(0,-8px)}100%{transform:translate(61px,0)}}
+@keyframes returnMail{0%{transform:translate(63px,0)}50%{transform:translate(0,-8px)}100%{transform:translate(-61px,0)}}
+@media(max-width:540px){
+ dialog:has(.walkthrough) .inside{padding:12px 14px 13px}
+ .walkthrough .fieldTalk{grid-template-columns:43px minmax(0,1fr);gap:10px;margin:15px 0}
+ .walkthrough .fieldTalk p{font-size:1rem;line-height:1.62}
+ .sceneNames{font-size:.9rem;padding:4px 5%}
+ .stageButtons button{font-size:1rem;padding:9px 11px 11px;min-height:46px}
+ .stageButtons .primary{width:100%}
+ .stageLinks{gap:4px}
+ .stageLinks button{font-size:.92rem}
+ .stepRibbon{margin-bottom:10px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .netScene svg{max-height:22dvh;margin:auto}
+ .sceneNames{display:none}
+ .walkthrough .fieldTalk{grid-template-columns:40px 1fr;margin:9px 0}
+ .walkthrough .fieldTalk p{font-size:1rem}
+ .modelScene{min-height:104px;gap:2px}
+ .stageLinks{margin-top:7px}
+}
+
+.primer .fieldTalk{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center}
+.primer .stageButtons{margin:21px 0 15px}
+.primer .exampleStrip,.packetStrip{background:#1c3159;color:#fff5d6;white-space:pre-line;text-align:center;margin:20px 0;font-size:1.1rem;padding:20px;font-weight:650;line-height:1.7;box-shadow:inset 0 -4px #14203e}
+.packetStrip{display:flex;justify-content:center;align-items:center;gap:13px}
+.packetStrip b{display:grid;place-items:center;width:60px;aspect-ratio:1;background:#ffdb88;color:#192745;font:800 1.45rem/1 monospace;border:3px solid #ffeac0;box-shadow:inset 0 -5px #eea341}
+#absent{color:#fffce1;border:3px dashed currentColor;background:transparent;box-shadow:none}
+#absent.restored{color:#152e43;background:#8be6c6;border:3px solid #c1fff2;box-shadow:inset 0 -5px #3cb390;animation:riseMark .26s steps(6)}
+dialog:has(.primer) .bar h2,dialog:has(#seeExample) .bar h2{font-size:1.22rem;line-height:1.55}
+.primer .termShelf{margin-top:20px}
+@media(max-width:480px){
+ .primer .fieldTalk{grid-template-columns:44px 1fr;gap:10px}
+ .primer .fieldTalk p,.primer .exampleStrip{font-size:1rem}
+ dialog:has(.primer) .bar h2,dialog:has(#seeExample) .bar h2{font-size:1rem}
+}

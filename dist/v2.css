@@ -1,0 +1,99 @@
+/* Extra flight controls use the same palette as the hand-drawn map. */
+[hidden]{display:none!important}
+nav{gap:clamp(2px,.7vw,18px)}
+nav button{padding:0 .57em}
+.rating,.rating span{display:inline-flex;align-items:center;flex:0 0 auto;gap:3px}
+.row .rating,.row .rating span{flex:none}
+.rating .icon{height:1.18em;width:1.18em}
+.rating .empty{filter:grayscale(1);opacity:.32}
+.flightReport{font-weight:700;padding:9px 0}
+.flightReport .rating{font-size:1.8em}
+.deckgrid,.cockpit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.deckgrid .row{gap:11px;padding:12px}
+.deckgrid .row.done{border-color:#88c3ad;background:#eefff7}
+.row.recommendation{background:#ffedbd;border-color:#ecb449;margin-bottom:12px}
+.cockpit{gap:20px;align-items:start}
+.consoleSide,.window,.weather .stack,.consoleSide>*{min-width:0}
+.consoleSide,.weather .stack{grid-template-columns:minmax(0,1fr)}
+.consoleSide .editor{border:2px solid #141e40}
+.consoleSide textarea{display:block;resize:vertical;line-height:1.5;font-size:1rem;padding:12px}
+.miniRule{border-left:5px solid #e98330;background:#ffecba;padding:10px 14px;overflow-wrap:anywhere}
+.insert,.testTabs,.replayBar,.skyHud,#readings{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.insert .chip{padding:6px 10px;font-family:Consolas,monospace;overflow-wrap:anywhere}
+.window,.weatherPlot{background:#18244a;color:#e3f6ff;border:3px solid #12193c;box-shadow:inset 0 4px #4a5a82,0 4px #b9a77a;padding:14px}
+.testTabs{gap:5px}
+.testTabs button,.replayBar button{background:#334877;padding:6px 10px;box-shadow:inset 0 -3px #222f55;font-size:.95rem;min-height:36px}
+.testTabs button{flex:1;white-space:nowrap}
+.testTabs .yes{color:#7feadc}
+.testTabs .no{color:#ffb291}
+.testTabs .chosen{background:#ffd16b;color:#162042;box-shadow:inset 0 -4px #e69931}
+.skyHud{justify-content:space-between;margin-top:11px;font-weight:800}
+.skyHud .icon{width:1.1em;height:1.1em;vertical-align:-3px}
+#readings{font-size:.91rem;color:#c8ddff;margin:6px 0 10px}
+#readings b{padding:2px 6px;background:#2d406d}
+#readings .readingOn{background:#97f5dd;color:#172953}
+#skyMap{margin:0 auto;display:grid;gap:3px;background:#4499c5;border:3px solid #0d1735;box-shadow:inset 0 4px #98eff3,inset 0 -4px #266893;padding:8px;max-width:388px}
+.skyTile{aspect-ratio:1;display:grid;place-items:center;min-width:0;min-height:0;background:#a9ecf1;box-shadow:inset 0 -4px #68c4df, inset 0 3px #cef5fa;color:#307493}
+.skyTile .icon{width:65%;height:65%;grid-area:1/1}
+.skyTile.flown{background:#5ed6c8;box-shadow:inset 0 -4px #34a7ad}
+.skyTile.storm{background:#7788bb;box-shadow:inset 0 -4px #51659c}
+.skyTile.now{background:#ffdf7d;box-shadow:inset 0 -4px #f4a82e}
+.skyTile.now .icon{width:94%;height:94%}
+.skyTile i{display:block;width:20%;aspect-ratio:1;background:#248da2}
+#cue{margin:10px 0;line-height:1.55;overflow-wrap:anywhere;min-height:3.2em;font-size:.96rem}
+#cue b{color:#ffda79}
+#cue code{display:block;white-space:pre-wrap;color:#7beadb}
+#cue.fault,#cue.fault code{color:#ffbca7}
+.replayBar{display:grid;grid-template-columns:auto auto auto minmax(36px,1fr) auto;gap:6px}
+.replayBar input[type=range]{accent-color:#ffc354;margin:0}
+.replayBar button{min-width:36px;padding:6px 8px}
+.installed{display:flex;justify-content:space-between;align-items:center;gap:9px;background:#cbefe2;padding:7px 12px;font-size:.94rem}
+.installed .link{font-size:.94rem;padding:2px 0}
+.readout pre{max-width:100%;overflow:auto}
+.labtile h3{margin:0}
+.labtile p,.labtile .actions{margin:8px 0 0}
+.weatherPlot small{line-height:1.45;display:block;color:#e1f3ff}
+.weatherPlot .chart{margin:8px auto}
+.weather .pills{margin:5px 0 12px}
+.weather .box{white-space:normal}
+.weather .box p{margin-bottom:12px}
+.weather #cut{display:block;margin:8px 0}
+.weather .trio{margin:0 0 9px}
+.logitem{border-top:1px dashed #d5ba94;padding:4px 0;font-size:.9rem}
+.weather .box small,.consoleSide small{font-size:.92rem}
+@media(min-width:801px) and (max-width:1050px){
+ header{padding:0 14px}nav button{padding:0 6px;font-size:.95rem}nav .icon{display:none}#logo{font-size:1.18rem}
+}
+@media(max-width:800px){
+ .cockpit,.deckgrid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .deckgrid{gap:8px}
+ .window,.weatherPlot{padding:10px}
+ .window{width:100%;max-width:480px;justify-self:center}
+ #skyMap{max-width:340px}
+ .testTabs button{font-size:.9rem;padding:4px 7px}
+ .deckgrid .row{gap:8px;padding:10px}
+ .deckgrid .num{min-width:34px}
+ .deckgrid .rating{font-size:.85rem}
+ .replayBar button{padding:4px 7px}
+ .cockpit{gap:18px}
+ .installed{flex-wrap:wrap}
+}
+@media(max-width:505px),(max-width:900px) and (max-height:510px){
+ nav button{font-size:clamp(.85rem,3.68vw,1rem);padding:0 3px}
+ nav .icon{display:none}
+}
+@media(max-width:380px){
+ .window{padding:8px}
+ .replayBar{gap:4px}
+ .replayBar button{padding:3px 4px;min-width:31px;font-size:.86rem}
+ .deckgrid .rating{font-size:.76rem}
+}
+@media(max-height:510px) and (max-width:680px){
+ .wallet #wallet,#logo svg{display:none}
+ nav button{font-size:.84rem}
+}
+
+.transfer p{font-size:.95rem;margin:6px 0}
+.transfer .actions{margin-top:10px;justify-content:start}
+.editor .line{flex-wrap:wrap;gap:5px}
+#savePy{margin-left:auto;color:#90ede3;padding-right:8px}

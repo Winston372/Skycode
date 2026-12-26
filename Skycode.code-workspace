@@ -1,0 +1,9 @@
+{
+  "folders": [{ "path": "." }],
+  "settings": {
+    "files.encoding": "utf8",
+    "editor.tabSize": 2,
+    "editor.wordWrap": "on",
+    "search.exclude": { "**/Play.html": true, "**/bin": true, "**/obj": true }
+  }
+}
