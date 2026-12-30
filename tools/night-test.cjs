@@ -6,7 +6,7 @@ module.exports=async function testNight({scene,read,tap,el,html,state,runSample,
  const choose=(id,val)=>groups.get('[data-'+id+']').find(o=>+o.dataset[id]===val).onclick();
  const edit=(id,val)=>{const e=el('#'+id);e.value=String(val);e.oninput?.()};
  const submit=id=>el('#'+id).onsubmit({preventDefault(){}});
- assert.equal(state.schema,6);
+ assert.equal(state.schema,7);
  scene.navigate('mail');assert(html().includes('一封空白的信'));
  const words=scene.glossKeys('if x >= 3:\n    print("= < if") # max(x)');
  assert.equal(words.join('|'),'if|>=|:|print|()|"…"');
@@ -107,7 +107,7 @@ module.exports=async function testNight({scene,read,tap,el,html,state,runSample,
  assert.equal(scene.nightCount(restored.night),4);assert.equal(restored.night.ending,2);
  const safe=fresh();scene.mergeNight(safe,{signed:true,name:'<b>bad</b>',flag:5,paint:5,stamps:{'0':1},draft:{'3':'X'.repeat(7000)}});
  assert.equal(safe.night.name,'風鈴號');assert.equal(safe.night.paint,0);assert.equal(safe.night.draft[3],undefined);
- for(const s of [2,3,4,5,6])assert.equal(scene.mergedSave(fresh(),{game:'Skycode',schema:s,progress:state}).schema,6);
+ for(const s of [2,3,4,5,6])assert.equal(scene.mergedSave(fresh(),{game:'Skycode',schema:s,progress:state}).schema,7);
  for(const name of ['mail','dock','dispatch','relay','signal','ridge','ridgeCode','drills','drop'])vm.runInContext('navigate("'+name+'")',offline);
  Object.assign(scene,{requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},performance:{now:()=>0}});
  scene.window.removeEventListener=()=>{};

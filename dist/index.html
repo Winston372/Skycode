@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>雲島航記｜第六盞燈與夜航郵局</title>
+<title>雲島航記｜第六盞燈 · 借來的最後一頁</title>
 <meta name="description" content="和領航狐小帆一起穿越五座雲島，寫 Python、訓練神經網路，守護島嶼之間的連線。">
 <link rel="preload" href="pip.webp" as="image"><link rel="icon" href="pip.webp">
 <link rel="preload" href="isles.webp" as="image">
@@ -13,13 +13,15 @@
 <link rel="stylesheet" href="stories.css">
 <link rel="stylesheet" href="voyage.css">
 <link rel="stylesheet" href="postoffice.css">
+<link rel="stylesheet" href="novel.css">
 </head>
 <body>
 <header>
 <button id="logo" data-go="home" aria-label="雲島航記，返回地圖"><span class="mark"></span><span>雲島航記<small>SKYCODE</small></span></button>
 <nav aria-label="遊戲導覽">
+<button data-go="logbook"><i data-i="book"></i>主線故事</button>
 <button data-go="welcome"><i data-i="bulb"></i>新手教學</button>
-<button data-go="journal"><i data-i="book"></i>航行日誌</button>
+<button data-go="journal"><i data-i="map"></i>航行日誌</button>
 <button data-go="hangar"><i data-i="ship"></i>飛艇港</button>
 </nav>
 <div class="wallet"><button class="mailLink" data-go="mail"><i data-i="flag"></i>夜航郵局</button><button data-go="settings" class="gear" aria-label="設定"><i data-i="gear"></i></button></div>
@@ -33,6 +35,7 @@
 </div>
 </div>
 
+<aside id="pilotStatus" aria-label="等級、星晶與飛艇"></aside>
 <aside id="quest"></aside>
 
 </main>
@@ -59,6 +62,11 @@
 <script src="ridge.js"></script>
 <script src="delivery.js"></script>
 <script src="coach.js"></script>
+<script src="twilight.js"></script>
+<script src="serial.js"></script>
+<script src="hints.js"></script>
+<script src="fleet.js"></script>
+<script src="wind.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

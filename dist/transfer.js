@@ -6,7 +6,7 @@ function downloadText(name,text,type='text/plain'){
  setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 function mergedSave(previous,source){
- if(source?.game!=='Skycode'||![2,3,4,5,6].includes(source?.schema)||!source.progress?.done)throw Error('請選擇雲島航記 v2 至 v6 的存檔。');
+ if(source?.game!=='Skycode'||![2,3,4,5,6,7].includes(source?.schema)||!source.progress?.done)throw Error('請選擇雲島航記 v2 至 v7 的存檔。');
  const x=source.progress,s=JSON.parse(JSON.stringify(previous));
  const date=t=>typeof t==='string'&&/^\d{4}-(?:[1-9]|1[0-2])-(?:[1-9]|[12]\d|3[01])$/.test(t);
  const text=(t,n=10000)=>typeof t==='string'&&t.length>0&&t.length<=n;
@@ -56,7 +56,9 @@ function mergedSave(previous,source){
  s.skies??={};
  for(const id of ['sky',...missions.map(m=>m.id)])if(Number.isInteger(x.skies?.[id])&&x.skies[id]>=0&&x.skies[id]<=6)s.skies[id]=Math.max(s.skies[id]||0,x.skies[id]);
  if(x.testSeen===true)s.testSeen=true;
- mergeNight(s,source.schema===6?x.night:null);s.schema=6;
+ mergeNight(s,source.schema>=6?x.night:null);
+ initNovel(s);inheritNovel(s,source.schema===7?x.novel:null);s.schema=7;
+ if(x.welcomed===true||missions.some(m=>s.done[m.id]))s.welcomed=true;
  return s
 }
 function setupTransfer(){
@@ -64,7 +66,7 @@ function setupTransfer(){
  let pending=null;
  $('#saveOut').onclick=()=>{
   const {attempt,practice,...progress}=state;
-  downloadText('Skycode-'+day()+'.json',JSON.stringify({game:'Skycode',schema:6,progress}),'application/json')
+  downloadText('Skycode-'+day()+'.json',JSON.stringify({game:'Skycode',schema:7,progress}),'application/json')
  };
  $('#saveIn').onclick=()=>picker.click();
  picker.onchange=async()=>{

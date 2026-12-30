@@ -96,7 +96,7 @@ function dispatchWork(i,blank=false){
  <textarea class="mailSrc" id="dispatchSrc" aria-label="印字機的 Python 程式" rows="${i===2?6:4}" maxlength="2500" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="在這裡寫，或打開下方的程式片段">${esc(code)}</textarea>
  <details id="kit"><summary>用點的組程式</summary><div class="tokenBar">${d.tokens.map((v,j)=>`<button class="light" data-bit="${j}">${esc(v==='\n'?'換行':v===':\n    '?': 換行縮排':v)}</button>`).join('')}<button class="light" id="eraseBit">退一格</button></div></details>
  <div class="postCTA"><button class="primary" id="sendMail">試印並送信</button><button class="link" id="mailHint">給我線索</button></div>
- <div id="dispatchLog" role="status"></div>
+ <div id="pipHelp" aria-live="polite"></div><div id="dispatchLog" role="status"></div>
  <div class="learnerNav"><button class="link" id="backSample">看示範</button><button class="link" id="blankSheet">從空白再試</button></div>`);
  const el=$('#dispatchSrc'),out=$('#dispatchLog'),run=$('#sendMail'),stamp=session;
  function edited(){
@@ -105,7 +105,7 @@ function dispatchWork(i,blank=false){
  wireEdit(el,edited);
  $('#backSample').onclick=()=>dispatchPage(i);
  $('#blankSheet').onclick=()=>dispatchWork(i,true);
- $('#mailHint').onclick=()=>{aided=true;out.textContent=d.clue};
+ giveHints([...letterHints[i],d.clue],'mailHint',()=>{aided=true});
  $('#eraseBit').onclick=()=>{el.setRangeText('',Math.max(0,el.selectionStart-(el.selectionStart===el.selectionEnd?1:0)),el.selectionEnd,'end');edited()};
  $$('[data-bit]').forEach(b=>b.onclick=()=>{
   aided=true;

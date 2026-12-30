@@ -47,7 +47,7 @@ function compareLab(){
  let run=twinNets(),data=run(0),pair=1;
  openPage('哪個引擎聽得懂暗號？','動力工坊　·　兩個模型一起練',
  `<div class="tuning">
- <div class="fieldTalk"><img alt="小帆" src="pip.webp"><p>紙燕號的暗號是只有一盞燈亮。左邊直接把兩個讀數加權，右邊多一層，先用四個小單元找線索。試著讓它們練一樣久。</p></div>
+ <div class="fieldTalk"><img alt="小帆" src="pip.webp"><p>霧中那艘船的暗號是只有一盞燈亮。左邊直接把兩個讀數加權，右邊多一層，先用四個小單元找線索。試著讓它們練一樣久。</p></div>
  <div class="switches">${[0,1].map(i=>`<button id="lamp${i}"></button>`).join('')}<b id="truthLamp"></b></div>
  <div id="compareEngines" aria-live="polite"></div>
  <div class="choices"><button id="freshPair" class="link">重來</button><button class="light" id="tryOne">練 1 輪</button><button id="tryMany" class="primary">練 100 輪</button></div>

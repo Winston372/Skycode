@@ -85,12 +85,13 @@ function ridgeCode(){
  <p>每次從第 0 站出發，向右飛 1 或 2 站，印出抵達最後一站的最小總費用。輸入一行 2 至 200 個整數，每個值在 0 到 29 之間，第一個固定是 0。</p>
  <pre class="receiptSlip">輸入　0 1 3 9 1 7 2\n輸出　6</pre>
  <details><summary>讀懂這幾行</summary><p>split() 依空白切開一行，map(int, …) 逐個轉成整數，list 收進串列。dp[i] 是飛到第 i 站的最少費用。range(2, len(a)) 會從 2 跑到最後一格。</p><p>min 找較小者，append 把算好的新費用加在串列末端。dp[-1] 讀最後一格。</p></details>
- <details><summary>卡住了？看參考寫法</summary><pre class="dark">${esc(ridgeAnswer)}</pre><p>每一站只計算一次。若有 n 站，時間和這份表的空間都是 O(n)。只留下前兩格，就能把額外空間降到 O(1)。</p></details>
+ ${helpButton}<details><summary>卡住了？看參考寫法</summary><pre class="dark">${esc(ridgeAnswer)}</pre><p>每一站只計算一次。若有 n 站，時間和這份表的空間都是 O(n)。只留下前兩格，就能把額外空間降到 O(1)。</p></details>
  <button class="link" id="returnTable">回去手算</button></div>
  <div class="stack"><textarea id="ridgeSrc" class="mailSrc" maxlength="6000" rows="9" spellcheck="false" autocapitalize="off" aria-label="山脊的 Python 程式">${esc(n.draft.ridge??'a = list(map(int, input().split()))\n# 先記錄前兩站\n')}</textarea>
  <div class="postCTA"><button id="checkDP" class="primary">試飛 10 條路</button><button class="link" id="getDP">下載 .py</button></div>
  <div id="dpNote" role="status"></div></div></div>`,'mail',true);
  const el=$('#ridgeSrc'),log=$('#dpNote'),run=$('#checkDP'),stamp=session;
+ giveHints(['每一站都只能從前一站或前兩站抵達。想想從哪裡出發比較便宜。','假如到前兩站分別花了 3、5 點，這站再收 2 點，最少只要 3 + 2 點。','先存好第 0 站和第 1 站的費用。之後每一格都用 min 比較前兩格，再加上這一站的費用。']);
  $('#returnTable').onclick=()=>ridgeTable();
  wireEdit(el,()=>{log.innerHTML='';n.draft.ridge=el.value;save()});
  $('#getDP').onclick=()=>downloadText('skycode-ridge.py',el.value+'\n');

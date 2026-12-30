@@ -15,10 +15,10 @@ const nightStops=[
  ['黎明前的航線','用有限燃料越過山脊，把信交到他手上。','ridge',4,'5-3','老郵差翻到信紙的背面，笑出聲來。「這半首歌，我等了三十年。」他從口袋掏出另外半張。']
 ];
 function emptyNight(){
- return {stamps:{},dispatch:{},draft:{},review:{},paint:0,flag:0,name:'風鈴號',signed:false}
+ return {stamps:{},dispatch:{},draft:{},review:{},hull:0,medals:{},paint:0,flag:0,name:'風鈴號',signed:false}
 }
 function mergeNight(s,x){
- const n=s.night??=emptyNight();if(!x||typeof x!=='object')return;
+ const n=s.night??=emptyNight();n.medals??={};if(!x||typeof x!=='object')return;
  for(let i=0;i<4;i++){
   if(x.stamps?.[i]===true)n.stamps[i]=true;
   if([1,2].includes(x.dispatch?.[i]))n.dispatch[i]=Math.max(n.dispatch[i]||0,x.dispatch[i])
@@ -28,7 +28,14 @@ function mergeNight(s,x){
  if(x.routed===true)n.routed=true;
  for(let j=0;j<3;j++)if(x.drops?.[j]===true){n.drops??={};n.drops[j]=true}
  if([1,2].includes(x.ending)&&nightCount(n)===4)n.ending??=x.ending;
+ if([0,1,2].includes(x.mode))n.mode??=x.mode;
+ for(let j=0;j<5;j++)for(let mode=0;mode<3;mode++){
+  const k=j+'-'+mode,r=x.scores?.[k];
+  if(Number.isInteger(r)&&r>=0&&r<=600){n.scores??={};n.scores[k]=Math.max(r,n.scores[k]||0)}
+ }
+ for(let j=0;j<5;j++)if([1,2,3].includes(x.medals?.[j]))n.medals[j]=Math.max(n.medals[j]||0,x.medals[j]);
  if(x.signed===true&&!n.signed){
+  if(Number.isInteger(x.hull)&&fleet[x.hull]?.[1]<=totalCrystals(s))n.hull=x.hull;
   if(typeof x.name==='string'&&/^[\p{L}\p{N} ·]{1,12}$/u.test(x.name)&&x.name.trim())n.name=x.name.trim();
   if(Number.isInteger(x.paint)&&x.paint>=0&&x.paint<=nightCount(n)+1)n.paint=x.paint;
   if([0,1,2].includes(x.flag))n.flag=x.flag;
@@ -121,22 +128,25 @@ function lastPost(){
 }
 function paintShop(){
  const n=state.night,preview={...n};
- postalPage('我的飛艇','船塢　·　共用於雲海兜風與夜航',`
+ postalPage('我的飛艇',`船塢　·　${balance()} 星晶　·　${fleet.filter(x=>x[1]<=balance()).length} / 6 艘`,`
   <canvas class="stampView" id="hullScene" aria-label="飛艇外觀預覽"></canvas>
+  ${fleetHTML(n)}<div class="postCTA"><button class="primary" id="setPaint">儲存改裝</button>${btn('回地圖','home','light')}</div><p id="shipNote" role="status"></p>
   <label class="shipLabel">船名<input maxLength="12" id="shipName" autocomplete="off" value="${esc(n.name)}" placeholder="幫飛艇取名字"></label>
   <b>氣囊塗裝</b><div class="swatches">${paints.map(([label,a,b,c],i)=>`<button aria-pressed="${n.paint===i}" data-dye="${i}" ${i>nightCount()+1?'disabled':''}><i style="background:linear-gradient(110deg,${a} 34%,${b} 34% 70%,${c} 70%)"></i>${label}<small>${i>nightCount()+1?(i-1)+' 枚郵戳':'可使用'}</small></button>`).join('')}</div>
   <b>尾旗</b><div class="postCTA flags">${['日落紅','海藍燕尾','金色長旗'].map((v,j)=>`<button aria-pressed="${n.flag===j}" data-wing="${j}">${v}</button>`).join('')}</div>
-  <p id="shipNote" role="status">集郵戳就能換新塗裝，顏色不影響飛行能力。</p>
-  <div class="postCTA"><button class="primary" id="setPaint">儲存改裝</button>${btn('回郵局','mail','light')}</div>`);
- postArt($('#hullScene'),1,preview);
+  <p>在夜航郵局收集郵戳，可以解鎖新塗裝。</p>
+  <div class="postCTA"><button class="primary" id="saveLivery">儲存船名與外觀</button>${btn('回郵局','mail','light')}</div>`);
+ postArt($('#hullScene'),1,preview);shipBay(preview);
+ $('#saveLivery').onclick=()=>{$('#setPaint').onclick();$('#shipNote').scrollIntoView({block:'nearest'})};
  for(const [group,field] of [['dye','paint'],['wing','flag']]){
   const items=$$('[data-'+group+']');
   items.forEach(b=>b.onclick=()=>{if(b.disabled)return;preview[field]=+b.dataset[group];items.forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));$('#shipNote').textContent='預覽中　·　記得儲存改裝。'})
  }
  $('#setPaint').onclick=()=>{
+  if(fleet[preview.hull]?.[1]>balance())return $('#shipNote').textContent='此船型尚未解鎖，請先選擇已解鎖的飛艇。';
   let name=$('#shipName').value.trim();
   if(!/^[\p{L}\p{N} ·]{1,12}$/u.test(name))return $('#shipNote').textContent='請輸入 1 至 12 個字，可使用文字、數字、空格或「·」。';
-  Object.assign(n,{name,flag:preview.flag,paint:preview.paint,signed:true});save();mapView();sound('gem');
+  Object.assign(n,{name,hull:preview.hull,flag:preview.flag,paint:preview.paint,signed:true});save();mapView();sound('gem');
   $('#shipNote').textContent=name+' 已準備好！';$('#shipNote').innerHTML=esc(name)+' 已準備好！ '+btn('開出去兜風','ride','link')
  }
 }

@@ -31,7 +31,7 @@ function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{availa
 function day(d=0){let t=new Date();t.setDate(t.getDate()-d);return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()}
 function streak(){let n=0,i=+(!state.dates.includes(day()));while(state.dates.includes(day(i++)))n++;return n}
 const gems=m=>['gate','pilot'].includes(m.type)?30:['code','weather'].includes(m.type)?20:10;
-const balance=()=>all.reduce((n,m)=>n+(passed(m)?gems(m):0),state.daily.length*15);
+const balance=()=>totalCrystals(state);
 const passed=m=>!!state.done[m.id],count=ch=>ch.filter(passed).length;
 const current=()=>nextRequired(state);
 const pick=(a)=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -48,6 +48,7 @@ function sound(type='tap'){
  }catch{}
 }
 function mapView(scroll=false){
+ drawStatus();
  $('.mark').innerHTML=pixel('ship',state.night.paint);
  let m=current(),n=count(missions),win=n===missions.length;
  document.body.classList.toggle('still',state.still);
@@ -55,13 +56,13 @@ function mapView(scroll=false){
  let cur=i===m.i&&!win,open=i<=m.i,cleared=count(chapters[i])===chapters[i].length;
  return `<button style="top:${y}%;left:${x}%" class="isle ${cur?'current':open||cleared?'open':''}" data-isle="${i}" aria-label="${name}，${tag}，${cur?'目前島嶼':open?'查看任務':'查看航線'}">${cur?`<span class="pin">${pixel("arrow")}</span>`:''}<span class="sign">${cur?'':cleared?icon('check'):''}${name}</span></button>`
  }).join('');
- $('#quest').innerHTML=`<button class="fox" data-go="help" aria-label="小帆的航行指南"><img src="pip.webp" alt=""></button><div class="ticket"><div class="line"><span class="kicker">${islands[m.i][0]}　${count(chapters[m.i])} / ${chapters[m.i].length}</span></div><h2>${win?'雲島已全數復航':m.title}</h2><p>${win?'挑戰三題限時程式實作。':lighthouseGoals[m.id]||m.tag}</p><button class="primary" data-go="${win?'exam':!state.welcomed&&!n?'welcome':'start'}">${icon('play')}${win?'實作挑戰':n?'繼續冒險':'開始冒險'}</button></div>`;
+ $('#quest').innerHTML=`<button class="fox" data-go="help" aria-label="小帆的航行指南"><img src="pip.webp" alt=""></button><div class="ticket"><div class="line"><span class="kicker">${islands[m.i][0]}　${count(chapters[m.i])} / ${chapters[m.i].length}</span></div><h2>${win?'雲島已全數復航':m.title}</h2><p>${win?'在故事簿重溫回家的那一刻。':lighthouseGoals[m.id]||m.tag}</p><button class="primary" data-go="${win?'logbook':'start'}">${icon('play')}${win?'主線故事':n?'繼續冒險':'開始冒險'}</button></div>`;
  if(scroll)centre(m.i);
 }
 function centre(i){let s=$('#sea');s.scrollLeft=s.scrollWidth*islands[i][3]/100-s.clientWidth/2}
 $('#sparkles').innerHTML=Array.from({length:34},()=>`<b style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${8+Math.random()*13}px;aspect-ratio:1;animation-delay:-${Math.random()*9}s"></b>`).join('');
 let releaseScreen=()=>{};
-function cleanup(){releaseScreen();releaseScreen=()=>{};session++;if(worker){worker.terminate();worker=null}clearInterval(clock)}
+function cleanup(){hintNudge=null;releaseScreen();releaseScreen=()=>{};session++;if(worker){worker.terminate();worker=null}clearInterval(clock)}
 let clock;
 function home(){basicTour=false;cleanup();modal.close();mapView(true)}
 modal.addEventListener('cancel',e=>{e.preventDefault();home()});
@@ -88,16 +89,22 @@ function guide(){
  openPage('小帆的航行指南','雲島航記 · SKYCODE',speech('我是小帆，你的領航狐。每次試飛前，先猜我會走哪條路。碰到雷雲，就從回放找出第一個出錯的步驟！')+`<div class="stack"><div class="box"><b>設計航線，試飛，再修正</b><br>點指令排路徑，避開雷雲收集星晶。接著設計能判讀不同訊號的規則，最後由你訓練的模型或程式接手駕駛。</div><div class="box"><b>五座島，十次程式試飛</b><br>每島都有兩次程式試飛和一次島嶼考驗。通過任務可獲星晶和 20 XP，每 100 XP 升一級。日誌能自由選關，主線依序前進。</div><div class="box"><b>想先試玩 AI 或資安？</b><br>從飛艇港開啟 AI 實驗室或雲海兜風，或在航行日誌進入程式修練場、依主題選關。答錯可以無限重試。日誌會推薦卡住的題目，並在通關一天後提醒複習。再度完成後，複習間隔會延長到三天、七天。每日挑戰會優先安排曾經卡關的觀念。</div></div><div class="actions">${btn('新手教學','welcome','light')}${btn('登上飛艇','start')}</div>`)
 }
 function settings(){
- openPage('遊戲設定','領航員偏好',`<div class="list">${[['sound','操作音效'],['still','減少動態效果'],['noClass','略過關前教學，直接挑戰']].map(([k,t])=>`<button class="row" data-go="toggle${k}"><span>${t}</span><b class="chip">${state[k]?'開啟':'關閉'}</b></button>`).join('')}<p class="muted">${available?'進度、程式草稿和提案存在此瀏覽器。清除網站資料會移除存檔。':'無法寫入本機儲存空間，關閉後進度會遺失。'}</p><div class="box transfer"><b>移動學習進度</b><p>匯出的 JSON 會包含外傳進度、船名、程式草稿、提案文字與模型，請妥善保管。匯入會保留現有草稿及模型，合併通關與星數。限時測驗計時與分數只留在原裝置。</p><div class="actions"><button class="light" id="saveOut">匯出進度</button><button class="alt" id="saveIn">匯入進度</button></div><input hidden type="file" id="saveFile" accept=".json,application/json"><p id="transferStatus" role="status"></p><button class="primary" id="acceptSave" hidden>確認合併</button></div><details><summary>學習資料與適用範圍</summary><p>課程為原創練習。APCS 實作參考中高級資料結構範圍，未經官方認證。程式題使用教學版 Python 子集。</p><ul><li><a href="https://apcs.csie.ntnu.edu.tw/" target="_blank" rel="noopener">APCS 官方網站</a></li><li><a href="https://developer.mozilla.org/zh-TW/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works" target="_blank" rel="noopener">MDN 網路如何運作</a></li><li><a href="https://www.cisa.gov/secure-our-world" target="_blank" rel="noopener">CISA 網路安全</a></li><li><a href="https://developers.google.com/machine-learning/crash-course" target="_blank" rel="noopener">Google 機器學習速成課程</a></li></ul></details></div><div class="actions">${btn('玩法說明','help','light')}${btn('回到地圖','home')}</div>`)
+ openPage('遊戲設定','領航員偏好',`<div class="list">${[['sound','操作音效'],['still','減少動態效果'],['noClass','略過關前教學，直接挑戰']].map(([k,t])=>`<button class="row" data-go="toggle${k}"><span>${t}</span><b class="chip">${state[k]?'開啟':'關閉'}</b></button>`).join('')}<p class="muted">${available?'進度、程式草稿和提案存在此瀏覽器。清除網站資料會移除存檔。':'無法寫入本機儲存空間，關閉後進度會遺失。'}</p><div class="box transfer"><b>移動學習進度</b><p>匯出的 JSON 會包含故事選擇、結尾、外傳進度、船名、程式草稿、提案文字與模型，請妥善保管。匯入會保留現有草稿及模型，合併通關與星數。限時測驗計時與分數只留在原裝置。</p><div class="actions"><button class="light" id="saveOut">匯出進度</button><button class="alt" id="saveIn">匯入進度</button></div><input hidden type="file" id="saveFile" accept=".json,application/json"><p id="transferStatus" role="status"></p><button class="primary" id="acceptSave" hidden>確認合併</button></div><details><summary>學習資料與適用範圍</summary><p>課程為原創練習。APCS 實作參考中高級資料結構範圍，未經官方認證。程式題使用教學版 Python 子集。</p><ul><li><a href="https://apcs.csie.ntnu.edu.tw/" target="_blank" rel="noopener">APCS 官方網站</a></li><li><a href="https://developer.mozilla.org/zh-TW/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works" target="_blank" rel="noopener">MDN 網路如何運作</a></li><li><a href="https://www.cisa.gov/secure-our-world" target="_blank" rel="noopener">CISA 網路安全</a></li><li><a href="https://developers.google.com/machine-learning/crash-course" target="_blank" rel="noopener">Google 機器學習速成課程</a></li></ul></details></div><div class="actions">${btn('玩法說明','help','light')}${btn('回到地圖','home')}</div>`)
  setupTransfer()
 }
 function collection(){
- openPage('星晶收藏','首次通關與每日挑戰獎勵',`<h2 class="gems">${icon('gem')} ${balance()} 顆星晶</h2><p>蒐集星晶，替小帆留下每一段冒險的紀念章。</p><div class="list">${['風之羽','星光鏡','神經水晶','飛行引擎','王城徽記'].map((name,i)=>{let n=[10,100,220,360,500][i],ok=balance()>=n;return `<div class="row ${ok?'done':''}"><b class="num">${icon(ok?'star':'lock')}</b><span>${name}<small>${n} 顆星晶</small></span>${ok?'已收藏':'還差 '+(n-balance())+' 顆'}</div>`}).join('')}</div><div class="actions">${btn('每日挑戰','daily','light')}${btn('繼續冒險','start')}</div>`)
+ openPage('星晶收藏','領航員等級與收藏',`<h2 class="gems">${icon('gem')} ${balance()} 顆星晶</h2><div class="xpPanel">${rankBlock()}${btn('查看船型','dock','light')}</div><p>主線每過一個新關卡加 20 XP，五關升一級。飛行每座島最多三枚勳章，每枚 5 星晶。首次過關與每日挑戰也會給星晶。</p><p>${fleet.find(x=>x[1]>balance())?'下一艘船　'+fleet.find(x=>x[1]>balance())[0]+'，還差 '+(fleet.find(x=>x[1]>balance())[1]-balance())+' 星晶。':'所有船型已解鎖！'}</p><details><summary>各島飛行勳章</summary>${islands.map(([name],i)=>'<button class="row" data-go="sail-'+i+'"><span>'+name+'</span>'+starsFor(state.night.medals?.[i])+'</button>').join('')}</details><div class="list">${['風之羽','星光鏡','神經水晶','飛行引擎','王城徽記'].map((name,i)=>{let n=[10,100,220,360,500][i],ok=balance()>=n;return `<div class="row ${ok?'done':''}"><b class="num">${icon(ok?'star':'lock')}</b><span>${name}<small>${n} 顆星晶</small></span>${ok?'已收藏':'還差 '+(n-balance())+' 顆'}</div>`}).join('')}</div><div class="actions">${btn('每日挑戰','daily','light')}${btn('繼續冒險','start')}</div>`)
 }
 function feedback(t,ok=false){let f=$('#result');if(!f)return;f.textContent=t;f.classList.toggle('ok',ok);if(t&&f.getBoundingClientRect().bottom>modal.getBoundingClientRect().bottom-25)f.scrollIntoView({block:'nearest'})}
-function miss(t){sound('bad');feedback(t);if(active&&!active.free&&!active.daily){state.wrong[active.id]=day();tagRetry(active.id);save()}}
+function miss(t){hintNudge?.();sound('bad');feedback(t);if(active&&!active.free&&!active.daily){state.wrong[active.id]=day();tagRetry(active.id);save()}}
 function launch(m,direct=false){
  if(!m)return;
+ if(!direct&&atStoryPoint(m)){
+  const v=state.novel;
+  if(!v.seen.dawn&&!state.welcomed)return openFirst();
+  if(v.mail<letterCount())return catchMail(()=>launch(m));
+  if(novelEpisodes[m.id]&&!v.seen[m.id])return readNovel(m.id,()=>launch(m));
+ }
  if(m.type==='story')return storyPage(m,direct||!!state.noClass);
  if(m.type==='quiz')return quizLesson(m,direct);
  if(!direct){
@@ -112,14 +119,15 @@ function launch(m,direct=false){
  if(m.variant)m.tests=m.build();active=m;if(!m.free&&from==='arcade')from='';
  let mock=m.i===5,back=m.variant?'skills':mock?'exam':from||'isle'+m.i;
  openPage(m.title,`${mock?'實作挑戰':m.variant?'程式修練場':m.free?'自由試飛':m.daily?'每日挑戰':islands[m.i][0]+'　'+m.id}　·　${m.tag}`,
- `${mock?'<div id="timer"></div>':''}${speech(m.desc)}<div id="body"></div><div class="tip" id="tip"></div><div class="actions" id="actions"></div><div class="response" id="result" role="status"></div>`,['route','gate','code','lab','pilot','weather'].includes(m.type),back);
+ `${mock?'<div id="timer"></div>':''}${speech(m.desc)}<div id="body"></div>${!mock||!timed()?helpButton:""}<div class="actions" id="actions"></div><div class="response" id="result" role="status"></div>`,['route','gate','code','lab','pilot','weather'].includes(m.type),back);
  if(mock)runClock();
+ if(!mock||!timed())giveHints(missionHints(m));
  const body=$('#body'),actions=$('#actions');
  if(lessonFor(m)){
-  $('#tip').insertAdjacentHTML?.('beforebegin',`<div class="relearn">${btn('重看教學','teach'+m.id,'link')}${blocks[m.id]?btn('引導練習','build'+m.id,'link'):''}${planes[m.id]?btn('動手推演','walk-'+m.id,'link'):''}${m.id==='4-3'?btn('對照實驗','twins','link'):''}</div>`);
+  $('#actions').insertAdjacentHTML?.('beforebegin',`<div class="relearn">${btn('重看教學','teach'+m.id,'link')}${blocks[m.id]?btn('引導練習','build'+m.id,'link'):''}${planes[m.id]?btn('動手推演','walk-'+m.id,'link'):''}${m.id==='4-3'?btn('對照實驗','twins','link'):''}</div>`);
  }
  function setup(label,click,more=''){
-  actions.innerHTML=`${m.hint&&(!mock||!timed())?btn(icon('bulb')+'提示','hint','link'):''}${more}<button id="go" class="primary">${label}</button>`;
+  actions.innerHTML=`${more}<button id="go" class="primary">${label}</button>`;
   $('#go').onclick=click;
  }
  ({pilot:pilotUI,weather:weatherUI,code:editorUI,route:flyUI,gate:gateUI,neuron:neuronUI,lab:labUI,idea:ideaUI})[m.type](m,body,setup)
@@ -140,7 +148,7 @@ function finish(m,coached=false){
  save();mapView();sound('win');
  const mock=m.i===5,won=missions.every(passed),next=mock?exam.find(x=>!passed(x)):daily||m.variant?current():nextAfter(m);
  if(!mock&&!m.variant&&!daily){
-  if(basicTour&&m.i===0&&m!==chapters[0].at(-1))return mailReward(m,before,()=>voyageWin(m,missions[missions.indexOf(m)+1],false,first));
+  if(basicTour&&m.i===0&&m!==chapters[0].at(-1)&&!won)return mailReward(m,before,()=>voyageWin(m,missions[missions.indexOf(m)+1],false,first));
   basicTour=false;
   return mailReward(m,before,()=>voyageWin(m,next,won,first))
  }
@@ -283,7 +291,7 @@ function gateUI(m,b,setup){
     let info=m.display(v)+(ai?'（p = '+state.model.probs[2*v[0]+v[1]].toFixed(2)+'）':'')+'　'+(dir?'上層':'下層');
     for(let [a,c] of [[x-1,y],[x,y],[x+1,y],[x+1,1]]){
      await delay(145);if(s!==session)return;
-     if(grid[c][a]==='#'){busy(false);lines.push(info+'　遇到雷雲');trace.textContent=lines.join('\n');return miss(`第 ${n+1} 段，第 ${j+1} 道閘門。這筆訊號應走${dir?'下':'上'}層。${m.hint}`)}
+     if(grid[c][a]==='#'){busy(false);lines.push(info+'　遇到雷雲');trace.textContent=lines.join('\n');return miss(`第 ${n+1} 段，第 ${j+1} 道閘門。這筆訊號應走${dir?'下':'上'}層。`)}
      lit.add(a+','+c);board(ship,grid,a,c,lit);if(a===x){sound('gem');lines.push(info+'　通過');trace.textContent=lines.join('\n')}
     }
    }
@@ -323,7 +331,7 @@ function labUI(m,b,setup){
  $('#reset').onclick=reset;
  const train=n=>{if(r.epoch>=5000)return feedback('已訓練 5000 輪。請儲存，或重置比較另一種架構。');r=net.train(Math.min(n,5000-r.epoch),rate);draw();feedback(width===0?'單一線性邊界無法分開 XOR。切換隱藏層，觀察相同的四筆資料。':r.correct===4&&r.loss<.15?'訓練達標！現在可以儲存這個模型並用來導航。':'繼續訓練，觀察平均損失的變化。',true)};
  $('#train').onclick=()=>train(100);$('#one').onclick=()=>train(1);
- setup('儲存導航模型',()=>{if(r.correct<4||r.loss>=.15)return miss('模型還沒達標。'+m.hint);state.model={width,rate,epoch:r.epoch,correct:r.correct,probs:r.rows.map(x=>x.p),W:r.W,H:r.H,b:r.b};finish(m)},state.model?btn('使用已存模型試飛','4-7','light'):'');draw()
+ setup('儲存導航模型',()=>{if(r.correct<4||r.loss>=.15)return miss('對照四組預測，看看答對的數量和損失是否都已達標。');state.model={width,rate,epoch:r.epoch,correct:r.correct,probs:r.rows.map(x=>x.p),W:r.W,H:r.H,b:r.b};finish(m)},state.model?btn('使用已存模型試飛','4-7','light'):'');draw()
 }
 function ideaUI(m,b,setup){
  const fields=['誰遇到了什麼問題？','AI 要使用哪些資料，如何取得同意？','哪種錯誤最危險？何時請人接手？','小規模試驗怎麼做？用什麼指標判斷成效？'];
@@ -368,12 +376,16 @@ function examPage(){
 }
 function navigate(g){
  if(!g)return;
+ if(g.startsWith('replay-'))return readNovel(g.slice(7),logbook,true);
+ if(g==='prologue')return openFirst(true);
+ if(g==='rewrite'&&letterCount()===5){state.novel.offset.end=3;return readNovel('end',logbook)}
+ if(g==='resumeOld'){state.novel.recap=false;state.novel.seen.dawn=true;save();return storyHome()}
  if(g.startsWith('drill-'))return recall(g.slice(6));
  if(g.startsWith('random'))return flight(+g.slice(-1));
  if(g.startsWith('isle'))return island(+g.slice(4));
  if(g.startsWith('cat'))return journal(g.slice(3));
  if(g.startsWith('toggle')){let k=g.slice(6);state[k]=!state[k];save();mapView();return settings()}
- if(g==='hint'){let tip=$('#tip');tip.textContent=tip.textContent?'':active.hint;if(tip.textContent)tip.scrollIntoView({block:'nearest'});return}
+ if(g==='hint')return $('#askPip')?.click();
  if(g==='startExam'){
   for(let m of exam)delete state.draft[m.id];state.attempt={until:Date.now()+7200000,scores:{}};save();return launch(exam[0])
  }
@@ -388,7 +400,7 @@ function navigate(g){
  }
  if(g.startsWith('sail-'))return cruise(null,null,+g.slice(5));
  if(g.startsWith('fault-'))return faultHunt(g.slice(6));
- const funcs={drop:()=>mailDrop(),resumeDrop:()=>mailDrop(true),drills:drillMenu,mail:nightDesk,dock:paintShop,dispatch:()=>dispatchPage(),relay:()=>relayPage(),signal:signalIntro,ridge:ridgeGame,ridgeCode,finalPost:lastPost,tune:tuneRadio,cases:faultBoard,books:bookshelf,charts:chartRoom,logbook,twins:compareLab,slope:()=>slopeLab(),welcome:()=>welcome(true),hangar,ride:()=>cruise(),deck,labs:laboratory,compare:searchLab,skills:workshop,arcade,journal,settings,help:guide,collection,daily,practice,exam:examPage,home,lab:()=>{from='';launch(course[3][2])},start:()=>{from='';launch(current())}};
+ const funcs={drop:()=>mailDrop(),resumeDrop:()=>mailDrop(true),drills:drillMenu,mail:nightDesk,dock:paintShop,dispatch:()=>dispatchPage(),relay:()=>relayPage(),signal:signalIntro,ridge:ridgeGame,ridgeCode,finalPost:lastPost,tune:tuneRadio,cases:faultBoard,books:bookshelf,charts:chartRoom,logbook,twins:compareLab,slope:()=>slopeLab(),welcome:()=>!state.novel.seen.dawn&&!state.welcomed?openFirst():welcome(true),hangar,ride:()=>cruise(),deck,labs:laboratory,compare:searchLab,skills:workshop,arcade,journal,settings,help:guide,collection,daily,practice,exam:examPage,home,lab:()=>{from='';launch(course[3][2])},start:storyHome};
  if(funcs[g])funcs[g]();else launch(all.find(m=>m.id===g))
 }
 document.addEventListener('click',e=>{
@@ -401,9 +413,9 @@ mapView(true);
 // Direct lesson link, including for players with a V3 save or skip preference.
 function openWebLesson(){from='isle1';storyPage(course[1][0])}
 function enterDemo(){
- const entry=({'#drop':()=>mailDrop(),'#mail':nightDesk,'#dock':paintShop,'#print':()=>dispatchPage(),'#network':()=>relayPage(),'#signals':signalIntro,'#ridge':ridgeGame,'#dp':ridgeCode,'#drills':drillMenu,'#web':openWebLesson,'#code':chartRoom,'#detective':faultBoard,'#flight':bookshelf,'#ai':compareLab,'#story':tuneRadio,'#learn':()=>welcome(true),'#slope':()=>slopeLab(),'#try':()=>sceneSteps(course[0][1])})[window.location?.hash];
+ const entry=({'#drop':()=>mailDrop(),'#mail':nightDesk,'#dock':paintShop,'#print':()=>dispatchPage(),'#network':()=>relayPage(),'#signals':signalIntro,'#ridge':ridgeGame,'#dp':ridgeCode,'#drills':drillMenu,'#web':openWebLesson,'#code':chartRoom,'#detective':faultBoard,'#fly':()=>cruise(),'#flight':bookshelf,'#ai':compareLab,'#story':()=>openFirst(state.novel.seen.dawn===true),'#chapters':logbook,'#radio':tuneRadio,'#learn':()=>welcome(true),'#slope':()=>slopeLab(),'#try':()=>sceneSteps(course[0][1])})[window.location?.hash];
  if(!entry)return false;
  basicTour=false;from='';entry();return true
 }
 window.addEventListener('hashchange',()=>{if(!enterDemo())home()});
-if(!enterDemo()&&!state.welcomed)welcome();
+if(!enterDemo())novelEntry();

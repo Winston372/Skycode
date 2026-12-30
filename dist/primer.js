@@ -65,7 +65,7 @@ function quizLesson(m,direct=false){
   const id=owner(),n=page(),[title,plain,example,keys=[]]=primers[id][n];
   const packetDemo=id==='2-2'&&n===1;
   openPage(title,caption()+'　先看例子',
-   `<section class="primer">
+   `<section class="primer">${!index?storyGoal(m):""}
     <div class="fieldTalk"><img src="pip.webp" alt="小帆"><p>${esc(plain)}</p></div>
     ${packetDemo?`<div class="packetStrip" aria-label="${esc(example)}"><b>1</b><b id="absent">？</b><b>3</b></div>`:`<p class="exampleStrip">${esc(example)}</p>`}
     <div class="stageButtons"><button class="primary" id="tryQuestion">${packetDemo?'補寄缺少的那一份':'試試看'}</button></div>
@@ -83,15 +83,15 @@ function quizLesson(m,direct=false){
   const [question,choices,reason]=m.qs[index],id=owner();
   openPage(question,caption()+'　換你試試',
    `<div class="list">${shuffle([0,1,2]).map((k,i)=>`<button data-c="${k}" class="row"><b class="num">${'ABC'[i]}</b><span>${esc(choices[k])}</span></button>`).join('')}</div>
-   <div class="response" id="result" role="status"></div>
+   ${helpButton}<div class="response" id="result" role="status"></div>
    <div class="actions"><button class="link" id="seeExample">重看這題的講解</button><button class="primary" id="go" hidden>下一題</button></div>`,false,back);
-  $('#seeExample').onclick=explain;
+  $('#seeExample').onclick=explain;giveHints(questionHints(id,page()));
   const items=$$('[data-c]');
   items.forEach(o=>o.onclick=()=>{
    if(+o.dataset.c!==0){
     o.disabled=true;o.classList.add('bad');
     if(m.daily){m.missed.add(id);state.wrong[id]=day();save()}
-    miss('再想一下。'+primers[id][page()][2]);
+    miss('看看小帆的提示，再選一個做法。');
     return
    }
    items.forEach(x=>x.disabled=true);o.classList.add('good');sound('gem');

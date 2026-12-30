@@ -182,6 +182,7 @@ function skyPainter(canvas){
   const colors=(paints[ship?.paint]||paints[0]).slice(1),flag=ship?.flag||0;
   move(x,y,z,()=>{
    tiltY=tilt;
+   if(ship?.hull)drawHull(ship.hull,t,colors,{rect,line,block,oval});else{
    for(let j=0;j<2;j++){
     const sign=j?1:-1;
     for(let i=0;i<12;i++){
@@ -203,6 +204,7 @@ function skyPainter(canvas){
    block(-12,10,24,2,gold);rect(-15,13,5,2,ink);
    let blade=Math.round(1+Math.abs(Math.cos(t*16))*4);
    block(-16,14-blade,1,blade*2,'#ffd970');rect(-24,14,6,1,cream);rect(-29,16,8,1,cream);
+   }
    rect(3,-24,1,6,ink);if(flag===1){
     for(let j=0;j<5;j++)rect(4,-24+j,10-Math.min(j,4-j),1,'#154891');
     rect(5,-23,3,2,'#75f9ec')

@@ -1,0 +1,136 @@
+/* The scene owns the upper field. The paper can grow independently on small screens. */
+.immersion.storyMode[open]{background:#142244;overflow:auto}
+.fable{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:100%;color:#fff8d4;padding-bottom:max(4dvh,env(safe-area-inset-bottom));background:linear-gradient(#111c3e 82%,#202953)}
+.film{position:absolute;inset:0 0 0;z-index:-1;overflow:hidden;bottom:calc(var(--paperHeight,198px) + max(4dvh,env(safe-area-inset-bottom)) - 26px)}
+.film canvas{height:100%;width:100%;image-rendering:pixelated;display:block}
+.readerBar{display:flex;gap:10px;align-items:center;justify-content:space-between;color:#fff9d6;padding:clamp(13px,3.7vh,46px) 4vw 0}
+.readerBar>div,.readerBar button{background:#152447e8;border:2px solid #42537b;box-shadow:0 3px #121b3d;min-height:42px;padding:.46rem 1rem;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.readerBar strong{color:#ffe093;font-size:1rem}
+.readerBar span{font-size:1rem;font-weight:bold;padding-left:14px;border-left:1px solid #888591}
+.readerBar button{font-size:1rem}
+#chapterTitle{position:absolute;top:clamp(76px,13dvh,180px);width:100%;pointer-events:none;text-align:center}
+#chapterTitle .skyLatin{display:table;margin:2.2vh auto 0;font-size:clamp(1rem,1.5vw,1.6rem)}
+#chapterTitle .skyTitle{font-size:clamp(3rem,min(12vw,10dvh),8rem)}
+.actName{display:inline-block;font-size:clamp(1.54rem,min(5.8vw,6.5vh),4rem);padding:0;margin:0;letter-spacing:.09em;color:#fff6d8;-webkit-text-stroke:.095em #152447;paint-order:stroke fill;text-shadow:0 4px #152447}
+.actor{position:absolute;left:clamp(6%,15vw,22%);bottom:3.5%;width:clamp(94px,min(20vw,31vh),310px);height:auto;max-height:60%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 0 #131e4670);animation:castIn .24s steps(6),hoverFox 3.6s steps(10) infinite}
+.blink{animation:eyeClose 4.6s steps(1) infinite}
+@keyframes eyeClose{96%,100%{opacity:1}97%{opacity:0}}
+@keyframes castIn{from{opacity:.1;translate:-12px 0}}
+@keyframes hoverFox{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.talkPaper{position:relative;width:min(92%,1020px);margin:clamp(190px,35dvh,600px) auto 0;padding:20px clamp(20px,3vw,45px) 23px;color:#192844;background:#fff6df;border:4px solid #121e45;box-shadow:inset 0 4px #fffefa,inset 0 -6px #edcb94,0 0 0 2px #dfac60,0 10px 0 #0e1735}
+.talkHead,.talkBottom,.receiver{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#talker{background:#24375d;color:#fff3c5;padding:6px 19px;font-size:clamp(1rem,1.48vw,1.25rem);box-shadow:inset 0 -3px #101b3a,4px 0 #f5b342;border-left:5px solid #faa54d;letter-spacing:.065em}
+#beatMeter{font:bold 1rem monospace;color:#7c523c;white-space:nowrap}
+#novelText{margin:10px 0;min-height:3.3em;font-size:clamp(1.08rem,1.6vw,1.42rem);letter-spacing:.022em;line-height:1.7;font-weight:600;overflow-wrap:anywhere}
+#novelActions,.testLamps{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+#novelActions button,.testLamps button{min-height:46px;font-size:1.065rem;padding:.55em 1.15em;line-height:1.35}
+#novelActions button.primary{color:#162543;background:#ffbc56;border-color:#19284a;text-shadow:none;box-shadow:inset 0 3px #ffe69b,0 3px #112047}
+#novelActions button.light{background:#fffdf2;color:#1e3055;border-color:#172747}
+.storyPrev{color:#325674;min-height:44px;white-space:nowrap;text-decoration:underline;text-underline-offset:5px}
+.receiver{font-weight:bold;white-space:nowrap}
+.receiver input{min-width:60px;width:100%;height:32px;accent-color:#09626a}
+.questionNote,.endLine{display:block;color:#0c6164;margin:8px 0 12px;font-size:1.04rem;font-weight:bold;line-height:1.5}
+.testLamps{justify-content:center}
+.testLamps button{background:#273454;color:white;border:2px solid #101f47}
+.testLamps [aria-pressed=true]{background:#ffd56f;color:#192853}
+.endLine input{background:white;width:100%;border:2px solid #355184;padding:9px;color:#18284b}
+.actTrail{font-weight:650;color:#244460;font-size:1rem;line-height:1.6;margin-bottom:16px;border-left:4px solid #dd8030;padding:4px 0 4px 12px}
+.wake{font-size:1.1rem;line-height:1.66;max-width:34em;margin:3px auto 14px;text-align:left;color:#6c3e22;font-weight:650}
+.storyShelf h3{margin:15px 0 8px;color:#79401e;font-weight:900}
+.storyShelf .row{margin-bottom:8px}
+.storyShelf .row b.num{font-size:.95rem}
+.storyShelf details{margin:14px 0}
+.storyShelf summary{color:#213967;font-size:1.05rem;cursor:pointer;font-weight:800}
+.storyShelf .row:first-of-type{margin-top:8px}
+.storyShelf p{margin:6px 0 12px;line-height:1.65}
+.storyShelf .storyLead{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:14px 0;border-bottom:2px dashed #d3b171}
+.storyShelf .storyLead p{margin:0}
+.storyLead button{white-space:nowrap}
+.storyShelf .storyLead strong{color:#843d1e}
+.storyShelf .savedLine{overflow-wrap:anywhere}
+@media(max-width:720px){
+ .talkPaper{padding:14px 16px 18px;width:93%;margin-top:36dvh}
+ .readerBar>div,.readerBar button{padding:.35rem .58rem;min-height:40px;gap:7px}
+ .readerBar strong,.readerBar button,.readerBar span{font-size:.92rem}
+ .readerBar span{padding-left:7px}
+ #talker{padding:5px 12px}
+ .actor{width:min(37vw,25dvh);left:7%;bottom:5%}
+ #novelText{line-height:1.65;font-size:1.08rem}
+ #novelActions button{padding:.48em .76em;font-size:1rem}
+ #novelActions:has(button+button){display:grid;flex:1}
+ .talkBottom{align-items:end}
+ .storyShelf .storyLead{grid-template-columns:1fr}
+}
+@media(max-height:620px){
+ .readerBar{padding-top:8px}
+ .talkPaper{margin-top:145px;padding:9px 14px 13px}
+ #talker{padding:3px 10px}
+ #novelText{line-height:1.42;min-height:0;margin:7px 0;font-size:1rem}
+ #chapterTitle{top:50px}
+ #chapterTitle .skyTitle{font-size:2.2rem}
+ #chapterTitle .skyLatin{display:none}
+ #novelActions:has(button+button){display:flex}
+ #novelActions button{font-size:1rem;min-height:37px;padding:.32em .62em}
+ .actor{max-height:43%}
+}
+@media(max-width:405px),(max-height:420px){.readerBar span{display:none}}
+@media(max-height:420px){#chapterTitle{top:12px}.actName{font-size:1.24rem}.talkPaper{margin-top:105px}.readerBar>div,.readerBar button{min-height:34px}.questionNote{margin:3px 0}}
+@media(prefers-reduced-motion:reduce){.actor,.blink{animation:none}}
+body.still .actor,body.still .blink{animation:none}
+@media(max-width:1140px){header nav{gap:5px}header nav button{padding-inline:6px}header nav .icon{display:none}}
+@media(max-width:800px){header nav{display:flex;gap:1vw;justify-content:space-evenly}header nav button{font-size:clamp(.88rem,3.95vw,1rem);white-space:nowrap;padding-inline:3px}header nav .icon{display:none!important}}
+@media(max-height:510px) and (max-width:740px){header nav{gap:3px}header nav button{font-size:.85rem}header nav button[data-go="welcome"]{display:none}}
+.coachStep{margin:6px 0;text-align:left}
+.coachStep #askPip{min-height:39px;font-size:1rem;font-weight:800;color:#096474}
+.tipStep{margin:6px 0 10px;text-align:left;font-size:1rem;line-height:1.6;padding:11px 15px 7px;color:#17365b;background:#f1fbff;border:2px solid #6aaeb7;overflow-wrap:anywhere}
+.tipStep>b{display:block;color:#075869;margin-bottom:4px}
+.tipStep>div{white-space:pre-line}
+.tipStep .tipNav{display:flex;align-items:center;justify-content:space-between;margin-top:5px;gap:15px}
+.tipNav .link{font-size:1rem;min-height:38px;color:#03566a}
+#seed .coachStep{grid-column:1/-1}
+#novelActions .light:focus-visible{outline-color:#215590}
+#pilotStatus,.xpPanel,.winWallet{display:flex;align-items:center;justify-content:space-between;color:#fff5d5;background:#192b52;border:3px solid #101d3e;box-shadow:inset 0 3px #495e82,0 4px #1a305c55}
+#pilotStatus{position:absolute;top:2.8%;left:2.8%;gap:0;max-width:96%;z-index:2}
+.myLevel,.myVessel{display:flex;padding:10px 14px;gap:14px;align-items:center;min-height:58px}
+.myVessel{padding:4px 8px 5px;border-left:2px solid #546380;display:grid;gap:0;justify-items:center;font-size:.9rem}
+.myVessel canvas{height:40px;width:62px;image-rendering:pixelated}
+.rankWords{display:grid;gap:4px;min-width:128px;font-size:1rem;text-align:left;font-weight:800;white-space:nowrap}
+.rankWords small{color:#d5f1ff;font:700 .9rem/1.1 monospace}
+.xpMeter{display:block;background:#0c1735;height:8px;border:1px solid #516082}
+.xpMeter i{display:block;height:100%;background:#61ddcc}
+.myGems,.winWallet b{display:flex;align-items:center;gap:5px;color:#ffdd82;white-space:nowrap;font-size:1rem}
+.myGems b{font-size:1.42rem;font-variant-numeric:tabular-nums}
+.myGems svg,.winWallet svg{width:1.65rem;height:1.65rem}
+.xpPanel,.winWallet{padding:12px 16px;gap:10px;margin:0 0 14px}
+.winWallet{font-weight:800;flex-wrap:wrap;padding:8px 12px}
+.vesselTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.vesselTabs button{display:grid;background:#fffdf4;border:2px solid #d9bb84;min-height:63px;color:#263657;gap:0}
+.vesselTabs button[aria-pressed=true]{border-color:#17284b;background:#ffe197;box-shadow:inset 0 -3px #e7a548}
+.vesselTabs button small{color:#415376;font-size:.875rem}
+.vesselTabs .icon{height:1rem}
+#hullInfo{margin-top:8px;font-weight:700;color:#15576d}
+@media(max-width:1050px){.myLevel{gap:9px;padding:8px}.rankWords{font-size:.91rem;min-width:108px}.myGems{font-size:.9rem}.myGems b{font-size:1.21rem}.myVessel canvas{height:35px;width:57px}}
+@media(max-width:800px){#pilotStatus{top:10px;left:3%;max-width:94%}.myLevel{padding:6px 9px}.myVessel{font-size:.875rem;padding:3px 6px}.myVessel canvas{height:33px}.rankWords{min-width:100px}.rankWords small{font-size:.81rem}.myGems{gap:3px}.winWallet{font-size:.96rem;gap:3px}.winWallet b{font-size:.91rem}.winWallet svg{width:1.2rem}.xpPanel{padding:10px}.xpPanel button{padding:7px}}
+@media(max-width:354px){.myLevel{padding:4px;gap:4px}.myGems svg{width:1.15rem}.myVessel{padding:2px 4px}.myVessel canvas{width:47px}.rankWords{font-size:.87rem}}
+@media(max-height:570px){#pilotStatus{top:5px;left:9px}.myLevel,.myVessel{padding:4px 7px;min-height:38px}.myVessel canvas,.myLevel small{display:none}.myVessel{display:flex}.rankWords{font-size:.88rem}}
+.routeTabs{display:flex;gap:7px;margin:12px 0;justify-content:center}
+.routeTabs button{padding:7px 11px;min-height:44px;font-size:1rem;background:#fffbe6;color:#253557;border:2px solid #1e2850}
+.routeTabs [aria-pressed=true]{background:#ffcf5a;box-shadow:inset 0 -4px #d68942}
+.cruiseNote{bottom:max(3vh,16px);max-height:calc(100dvh - 104px);overflow:auto}
+.cruiseNote p{margin:9px 0}
+.cruiseNote .skyKeys,.skyMore{font-size:1rem;color:#235769;line-height:1.5}
+.skyMore{margin:9px 0 13px}.skyMore summary{cursor:pointer;font-weight:bold}
+.aceLine{color:#804a14;font-weight:800;margin-bottom:8px}
+#rudder #boost{background:#ffb646;color:#1a2341;box-shadow:inset 0 3px #ffe3a9,0 4px #1a2341}
+#rudder #boost:disabled{opacity:1;background:#c7dddf}
+#windPing{position:absolute;top:14%;left:50%;transform:translateX(-50%);color:#fff1bf;background:#1b284fef;font-size:clamp(1rem,1.6vw,1.3rem);font-weight:850;padding:8px 16px;white-space:nowrap;pointer-events:none;border:2px solid #ffd587}
+.medalReport .icon{width:1.4em;height:1.4em}
+.rideHud #caught{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:640px){
+ .rideHud{top:12px;gap:6px;justify-content:space-between}
+ .rideHud h2{display:none}.rideHud #caught,.rideHud button{font-size:.885rem;padding:6px;min-height:38px}
+ #rudder button{padding:10px 14px;font-size:1rem}
+ .routeTabs button{padding:5px 9px;font-size:.97rem}
+ .cruiseNote{padding:12px 12px 18px}
+}
+@media(max-height:510px){.skyMore{margin:3px 0}.cruiseNote{max-height:calc(100dvh - 65px);bottom:6px}.cruiseNote .skyKeys{margin:4px 0}.routeTabs{margin:6px 0}.routeTabs button{min-height:34px}.rideHud{top:8px}#windPing{top:18%}#rudder{bottom:9px}#rudder button{padding:8px 15px;font-size:1rem}}

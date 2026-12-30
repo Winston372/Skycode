@@ -148,7 +148,7 @@ function patchBay(m){
   <label for="patchInput">試著修正這段程式</label>
   <div class="patchEntry"><input id="patchInput" type="text" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="150" value="${esc(start)}"><button id="patchTry" class="primary" type="submit">執行測試</button></div>
   <div class="patchTools"><button type="button" id="blankPatch">清空</button><button type="button" id="oldPatch">還原</button><button type="button" id="nudgePatch">給我提示</button></div>
-  </form>
+  </form><div id="pipHelp" aria-live="polite"></div>
   <div role="status" id="patchReport"></div><div id="patchResult" class="choices"></div>
   <details id="patchKeys"><summary>用點的拼程式</summary><div class="tokenBar">${keys.map((key,k)=>`<button data-part="${k}" class="light">${esc(key.trim())}</button>`).join('')}</div><small>先清空再點入片段，或選取要替換的部分。</small></details>
   <details><summary>看完整題目與目前程式</summary><p>${esc(m.desc)}</p><pre class="demo" id="previewCode"></pre></details>
@@ -166,7 +166,7 @@ function patchBay(m){
  function set(v){input.value=v;sync();input.focus()}
  $('#blankPatch').onclick=()=>set('');$('#oldPatch').onclick=()=>set(broken);
  $('#walkAgain').onclick=()=>sceneSteps(m);
- $('#nudgePatch').onclick=()=>{msg.textContent=hint;msg.className='patchHelp'};
+ giveHints([...missionHints(m).slice(0,2),'看第 '+highlight+' 行的黃色區域。'+hint],'nudgePatch');
  $$('[data-part]').forEach(el=>el.onclick=()=>{
   input.setRangeText(keys[+el.dataset.part],input.selectionStart,input.selectionEnd,'end');sync()
  });
@@ -183,7 +183,7 @@ function patchBay(m){
   const bad=out.findIndex((r,j)=>r.error||(pilot?!r.ok:r.value!==tests[j][1]));
   if(bad!==-1){
    const r=out[bad],info=r.error||(pilot?'航線 '+(bad+1)+'　'+r.reason:`輸入　${tests[bad][0].replaceAll('\n',' / ').slice(0,90)}\n預期　${tests[bad][1]}　　實際　${String(r.value||'沒有輸出').slice(0,65)}`);
-   msg.className='patchMiss';msg.textContent=info+'\n'+hint;
+   hintNudge?.();msg.className='patchMiss';msg.textContent=info;
    tagRetry(m.id);state.wrong[m.id]=day();save();sound('bad');return
   }
   msg.className='patchOK';msg.textContent=`修好了！${out.length} ${pilot?'條航線':'組輸入'}全部通過。${pilot?m.why:reasoning[m.id][1]}`;

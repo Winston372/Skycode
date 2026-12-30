@@ -122,15 +122,17 @@ function firstLesson(m){
   const [title,desc,right,tip]=done?['再看一次','電腦從上到下，一行一行照著做。把三行連起來，就是你剛寫的第一段程式。']:stages[step];
   $('#seed').innerHTML=`<div class="seedTop"><b>${title}</b><span>${icon('gem')} ${step} / 3</span></div>
    <div id="firstBoard" class="board"></div><div class="sequence">${[0,1,2].map(i=>`<code class="${i===step?'await':''}">${history[i]||'· · ·'}</code>`).join('')}</div>
-   <p id="seedAsk" aria-live="polite">${desc}</p>
+   <p id="seedAsk" aria-live="polite">${desc}</p>${done?"":helpButton}
    <div class="choices">${done?'<button class="primary" id="seedDone">讓風車轉起來</button>':['right(2)','up(2)'].map((name,i)=>`<button class="light" data-seed="${i}">${name}</button>`).join('')}</div>`;
   const paint=()=>board($('#firstBoard'),m.grid,x,y,lit);
   paint();
   if(done){$('#seedDone').onclick=()=>finish(m);return}
+  giveHints([['找右邊跟你同一排的第一顆星晶。','抬頭看。下一顆星晶在正上方。','小帆還要橫著走還是直著走？'][step],right?'up(1) 往上飛一格。兩格就把括號裡的 1 換成 2。':'right(1) 會向右飛一格，走兩格要換哪個數字？','這一步選 '+m.cmd[right][0]+'。'+tip]);
   $$('[data-seed]').forEach(b=>b.onclick=async()=>{
    if(busy)return;
-   if(+b.dataset.seed!==right){$('#seedAsk').textContent=tip;b.classList.add('rethink');return}
-   busy=true;history.push(m.cmd[right][0]);$$('[data-seed]').forEach(el=>el.disabled=true);
+   if(+b.dataset.seed!==right){hintNudge?.();$('#seedAsk').textContent=tip;b.classList.add('rethink');return}
+   busy=true;history.push(m.cmd[right][0]);
+   $$('[data-seed]').forEach(el=>el.disabled=true);
    $('#seedAsk').textContent=right?'往上數兩格。':'往右數兩格。';
    for(let i=0;i<2;i++){
     await delay(240);if(stamp!==session)return;
@@ -161,22 +163,22 @@ function learn(m,at=0){
   const [title,explain,example,question,answers,correct,why]=pages[at];
   openPage(title,`${m.title}　·　教學 ${at+1} / ${pages.length}`,
    `<div class="tutor">
-    <div class="chapterDots" aria-hidden="true">${pages.map((_,i)=>`<i class="${i<=at?'on':''}"></i>`).join('')}</div>
+    ${!at?storyGoal(m):''}<div class="chapterDots" aria-hidden="true">${pages.map((_,i)=>`<i class="${i<=at?'on':''}"></i>`).join('')}</div>
     <div class="explain"><img src="pip.webp" alt="小帆"><p>${esc(explain)}</p></div>
     <pre class="demo">${esc(example)}</pre>${codeWords(example)}
     <h3>${esc(question)}</h3>
     <div id="answerSet" class="choices">${shuffle(answers.map((x,i)=>`<button data-guess="${i}" class="light">${esc(x)}</button>`)).join('')}</div>
-    <p class="reply" id="learnReply" role="status"></p>
+    ${helpButton}<p class="reply" id="learnReply" role="status"></p>
     <div class="learnerNav">${at?'<button class="link" id="previousStep">上一步</button>':'<span></span>'}<button id="jumpLesson">直接做任務</button></div>
    </div>`);
-  wireWords();
+  wireWords();giveHints(lessonHints(m,at));
   if(at)$('#previousStep').onclick=()=>{at--;show()};
   $('#jumpLesson').onclick=()=>continueToTask(true);
   $$('[data-guess]').forEach(el=>el.onclick=()=>{
     const hit=+el.dataset.guess===correct,r=$('#learnReply');
     if(!hit){
-     if(m.id!=='1-2'||at===1)tagRetry(m.id);el.classList.add('rethink');
-     r.textContent=r.textContent?why:'慢一點，用上面的例子再試。'+firstHint(m,at);return
+     hintNudge?.();if(m.id!=='1-2'||at===1)tagRetry(m.id);el.classList.add('rethink');
+     r.textContent=r.textContent?why:'用上面的例子再試一次。需要的話，按「看小例子」。';return
     }
     sound('gem');r.classList.add('good');r.textContent=why;
     const last=at===pages.length-1;
@@ -211,7 +213,7 @@ function assemble(m){
      <div class="typeLine"><input id="oneToken" aria-describedby="slotQuestion" type="text" maxlength="30" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"><button class="primary" type="submit">填入</button><button type="button" class="link" id="seePieces">看選項</button></div>
     </form>`:''}
     <div id="slotSet" class="choices" ${typed?'hidden':''}>${ready?'':shuffle(entry[1].map((x,i)=>`<button class="light" data-piece="${i}">${esc(x)}</button>`)).join('')}</div>
-    <div id="buildReply" class="reply" role="status"></div>
+    ${ready?"":helpButton}<div id="buildReply" class="reply" role="status"></div>
     <div class="learnerNav"><button class="link" id="stepBack">${k?'改上一格':'重看教學'}</button><button id="writeOwn">自己寫程式</button></div></div>`);
   wireWords();
   const stamp=session;
@@ -223,12 +225,13 @@ function assemble(m){
   $('#writeOwn').onclick=()=>{state.own??={};state.own[m.id]=true;save();launch(m,true)};
   const msg=$('#buildReply');
   if(!ready){
+   giveHints([entry[3],missionHints(m)[1],'這格可以填「'+entry[1][entry[2]]+'」。'+entry[0]]);
    function putPiece(guess,button){
     if(guess!==entry[1][entry[2]]){
-     button?.classList.add('rethink');if(guess)tagRetry(m.id);
+     hintNudge?.();button?.classList.add('rethink');if(guess)tagRetry(m.id);
      msg.textContent=!guess?'先填入一個符號或一小段程式，也可以點「看選項」。':
       guess.normalize('NFKC')===entry[1][entry[2]]?'意思對了！切換成英文半形再試一次，程式才能讀懂。':
-      guess==='≥'?'意思對了！Python 要用大於和等號兩個半形符號，依序打出來。':entry[3];
+      guess==='≥'?'意思對了！Python 要用大於和等號兩個半形符號，依序打出來。':'這一格再試一次。先對照上面的提示。';
      return
     }
     answers.push(guess);sound('gem');refresh()
@@ -298,12 +301,12 @@ function assemble(m){
 
 function hangar(){
  const routes=[
+  ['ride','ship','雲海兜風','追風賽、救援雲鯨、悠遊　·　直接試飛'],
   ['mail','flag','夜航郵局','送出一封遲了三十年的信　·　'+nightCount()+' / 4 枚郵戳'],
-  ['dock','ship','我的飛艇',esc(state.night.name)+'　·　命名、塗裝、尾旗'],
-  ['logbook','book','第六盞燈','試調收音機，閱讀每座島的來信'],
+  ['dock','ship','我的飛艇',esc(state.night.name)+'　·　船型、命名、塗裝、尾旗'],
+  ['logbook','book','第六盞燈','重溫主線對話，閱讀每座島的來信'],
   ['charts','bulb','動手推演','逐步看懂一段程式，再試著修好它'],
   ['drop','flag','投信兜風','看準落點，把信投進三種風向下的郵袋'],
-  ['ride','ship','雲海兜風','自己開飛艇接星光，不用答題'],
   ['deck','code','程式試飛','用 Python 控制飛艇'],
   ['labs','lab','AI 實驗室','訓練模型，觀察預測'],
   ['arcade','flag','隨機航線','用積木探索新地圖'],
@@ -321,12 +324,14 @@ function voyageWin(m,next,won,first){
  const review=planes[m.id]||m.type==='story'||reasoning[m.id]||blocks[m.id]||m.type==='pilot'||m.type==='idea';
  openPage(won?'五座島都復航了！':m.title+'　完成',label,
  `<div class="voyageWin">
- ${m.id==='1-1'?'<canvas id="firstSignal" aria-label="風車啟動，電台收到訊號"></canvas><p class="signalWords">風車轉起來了！收音機傳來斷斷續續的聲音。<br>「聽得見嗎？有人看見……第六盞燈嗎？」</p>':''}
+ ${rewardsLine(m,first)}
+ ${m.id==='1-1'?'<canvas id="firstSignal" aria-label="風車啟動，電台收到訊號"></canvas>':''}
+ ${first&&canReadScene(m.id)?'<p class="wake">'+esc(wakeLines[m.id])+'</p>':''}
  <div class="explain"><img src="pip.webp" alt="小帆"><p>${esc(m.why)}</p></div>
  ${report?`<div class="winStars">${starsFor(report.stars)} ${guided?'引導試飛完成，自己寫可以挑戰三星。':`用 ${report.lines} 行飛完 ${report.legs} 條航線。`}</div>`:''}
  ${guidedOnly(state,m)&&!report?'<p class="guidedHint">引導練習完成。之後可在航行日誌試著自己寫。</p>':''}
- <p class="portLabel">${won?'故事終章':'下一站'}　<b>${esc(destination)}</b>${won?'':`<small class="portHook">${esc(lighthouseGoals[next.id])}</small>`}</p>
- ${won?btn('重看第六盞燈','logbook','light'):''}
+ <p class="portLabel">${won?'故事終章':'下一站'}　<b>${esc(destination)}</b>${won||!canReadScene(next.id)?'':`<small class="portHook">${esc(lighthouseGoals[next.id])}</small>`}</p>
+ ${won?btn('重看第六盞燈','logbook','light')+btn('前往夜航郵局','mail','alt'):''}
  <div class="choices"><button class="primary" id="takeWheel">${pixel('ship')} 駕駛飛艇</button>
  ${btn(won?'實作挑戰':'直接到下一關',won?'exam':next.id,'link')}</div>
  ${nightHook(m)}

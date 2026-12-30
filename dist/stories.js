@@ -24,7 +24,7 @@ const fieldTerms = {
 };
 const journeys={
  '2-1':{
-  intro:['小帆想看今天的天氣','你平常用來開網頁的工具叫「瀏覽器」。點一下，它就會替小帆去天文台拿天氣圖。','打開天文台網站'],
+  intro:['小帆想看今天的天氣圖','小澄迷失在霧裡。要取得天氣圖，你可以用開網頁的工具，叫「瀏覽器」。點一下，它就會替小帆去天文台拿天氣圖。','打開天文台網站'],
   stages:[
    ['天氣圖放在哪裡？','天文台有一台專門回覆大家的電腦，叫「伺服器」。只知道網站的名字，還得像查通訊錄一樣，找出它的網路地址。','查天文台的地址',['lookup','address']],
    ['找到地址了！','知道地址，就像查到電話號碼。現在要讓兩邊確認能互相傳話，這叫「建立連線」。','跟天文台連線',['line']],
@@ -230,12 +230,13 @@ function storyPage(m,practice=false){
   const choices=slot?[wrong,correct]:[correct,wrong];
   const title=isWeb?'換你拿星空圖':m.id==='3-3'?'換你判斷另一顆晶石':'換你校正預測器';
   mount(title,'自己試試看',i+1,q,choices.map((x,k)=>`<button id="pick${k}" class="light">${esc(x)}</button>`).join(''),
-    `<div class="stageLinks"><button id="showField">看這一步的示範</button><button id="replayStory">從頭看教學</button></div>${termCards(lesson.stages[i][3],'這一步的名詞')}`);
+    `${helpButton}<div class="stageLinks"><button id="showField">看這一步的示範</button><button id="replayStory">從頭看教學</button></div>${termCards(lesson.stages[i][3],'這一步的名詞')}`);
+  giveHints(journeyHints(m.id,i));
   $('#showField').onclick=()=>{revisiting=i;practice=false;i++;display()};
   $('#replayStory').onclick=()=>{revisiting=-1;practice=false;i=0;display()};
   for(let k of [0,1])$('#pick'+k).onclick=()=>{
    if(k!==slot){
-    $('#fieldReply').textContent=why;
+    hintNudge?.();$('#fieldReply').textContent='這一步再試試，也可以重看示範。';
     $('#pick'+k).classList.add('rethink');return
    }
    sound('gem');i++;display()
@@ -277,7 +278,7 @@ function extraSequence(m,leave){
  let placed=[],names=false,complete=false;
  openPage('把步驟串起來',m.title+'　·　自選練習',`
  <p>照剛才示範的順序點選。點已編號的步驟可以撤回。</p>
- <div class="list" id="extraOrder"></div>
+ <div class="list" id="extraOrder"></div>${helpButton}
  <div id="result" role="status" class="response"></div>
  <div class="actions"><button id="wordMode" class="link">顯示正式名稱</button><button class="primary" id="checkOrder">檢查順序</button></div>
  <div class="stageLinks"><button id="leaveOrder">回到過關畫面</button><button id="clearOrder">重排</button></div>
@@ -292,7 +293,11 @@ function extraSequence(m,leave){
    feedback('');paint()
   });
   if(complete)$$('[data-card]').forEach(el=>el.disabled=true);
-  check.disabled=placed.length!==steps.length
+  check.disabled=placed.length!==steps.length;
+  const bad=placed.findIndex((x,i)=>x!==i),k=bad<0?placed.length:bad;
+  $('#pipHelp').innerHTML='';$('#askPip').hidden=complete||k>=steps.length;
+  $('#askPip').textContent='小帆提示';$('#askPip').setAttribute('aria-expanded','false');
+  if(k<steps.length){const s=journeys[m.id].stages[k];giveHints(['先看第 '+(k+1)+' 步。'+s[0],s[1],'這一步請選「'+steps[k][0]+'」。'])}
  }
  mode.onclick=()=>{names=!names;mode.textContent=names?'只看白話版':'顯示正式名稱';paint()};
  $('#clearOrder').onclick=()=>{placed=[];feedback('');paint()};

@@ -30,7 +30,7 @@ function skyLoop(canvas,paint,keys,onAway){
 }
 function welcome(replay=false){
  immersive(`<div class="skyframe"><canvas id="harbour" aria-hidden="true"></canvas>
- <button class="skyexit" id="radioStart" data-go="tune">收聽序章</button>
+ <button class="skyexit" id="radioStart" data-go="prologue">回看序章</button>
  <button class="skyexit" id="mapSkip">前往地圖</button>
  <div id="mast"></div>
  <section class="letter" id="speechCard"><img src="pip.webp" alt="領航狐小帆">
@@ -51,10 +51,10 @@ function welcome(replay=false){
   $('#mast').innerHTML=code?`<h1 id="heading" class="firstCode"><span>right</span>(<b>${step===1?'1':'?'}</b>)</h1>`:
    `<h1 id="heading" class="skyTitle">${step===0?'雲島航記':'抵達風車島'}</h1><div class="skyLatin">${step===0?'第六盞燈':'風 起 原 野'}</div>`;
   const [name,msg,label]=[
-   ['領航狐小帆','五座島都停電了，霧裡卻有一盞燈在閃！我是小帆，先一起飛到右邊的風車島吧。','開始教學'],
+   ['領航狐小帆','我是小帆。要回應霧裡的小澄，得先替發報機接上電。看右邊的風車島，我陪你一步一步飛過去。','開始教學'],
    ['先看一行程式','程式是一串給電腦的指令。在這艘飛艇上，right 代表向右，括號裡的 1 代表一格。','執行 right(1)'],
    ['換你掌舵','看到前面兩個金色航點嗎？要往右飛兩格，括號裡應該放哪個數字？',''],
-   ['你剛剛寫出了 right(2)','你改了距離，我們就飛到了！再收集三顆星晶，讓風車替收音機供電。','學往上飛']
+   ['你剛剛寫出了 right(2)','你改了距離，我們就飛到了！再收集三顆星晶，讓風車替電台供電。','學往上飛']
   ][step];
   speech.innerHTML=`<b>${name}</b><p>${msg}</p>`;
   act.innerHTML=step===2?[1,2,3].map(n=>`<button class="light" data-distance="${n}">${n}</button>`).join(''):`<button class="primary" id="introNext">${label}</button>`;
@@ -82,9 +82,9 @@ function welcome(replay=false){
   const cut=$('#speechCard').offsetTop/($('#harbour').clientHeight||1)*h;
   const available=Math.max(h*.36,cut),y=available*.67;
   const zx=Math.min(w*.00336,available*.0059,1.55),zs=Math.min(w*.0032,available*.006,1.55);
-  a.drawSky(t,0);
+  a.drawSky(t,0,2);
   const land=w*.80;
-  a.islandArt(land,y+15*zx,zx,0,t);
+  a.islandArt(land,y+15*zx,zx,0,0);
   const p=i=>w*.165+(land-67*zx-w*.165)*i/3;
   if(step<3){
    for(let x=p(0);x<p(3)-2;x+=5)a.rect(x,y,2,1,'#ffffffb3');
@@ -104,48 +104,60 @@ function newCrossing(index=-1){
   y:[.43,.30,.43,.64,.54,.36,.55,.68][(k+serial*3)%8],taken:false}));
  return {u:0,y:.50,v:0,aim:.50,stars,score:0,elapsed:0,paused:true,duration:index<0?16:11,landed:false}
 }
-function advanceCrossing(f,dt,axis=0){
+function advanceCrossing(f,dt,axis=0,speed=1,radius=.085){
  if(f.paused||f.landed)return;
- f.elapsed+=dt;f.u=Math.min(1,f.elapsed/f.duration);
+ f.elapsed+=dt*speed;f.u=Math.min(1,f.elapsed/f.duration);
  if(f.u>.84)f.aim=.5;
  else if(axis)f.aim=Math.min(.78,Math.max(.22,f.aim+axis*dt*.68));
  f.v+=(84*(f.aim-f.y)-16*f.v)*dt;
  f.y=Math.max(.21,Math.min(.79,f.y+f.v*dt));
- for(let star of f.stars)if(!star.taken&&Math.abs(f.u-star.u)<.029&&Math.abs(f.y-star.y)<.085){
+ for(let star of f.stars)if(!star.taken&&Math.abs(f.u-star.u)<.029&&Math.abs(f.y-star.y)<radius){
   star.taken=true;f.score++
  }
  bookPickup(f);
  if(f.u>=1)f.landed=true
 }
-function cruise(next=null,m=null,directIsland=null){
- const index=m?missions.indexOf(m):-1,kind=directIsland??(next?.i<5?next.i:m?.i<5?m.i:Math.floor(Math.random()*5));
+function cruise(next=null,m=null,directIsland=null,lastMode=null,retryKind=null){
+ const index=m?missions.indexOf(m):-1,kind=retryKind??directIsland??(next?.i<5?next.i:m?.i<5?m.i:Math.floor(Math.random()*5));
  const dest=next?(m.i===next.i?'下一站 · '+next.title:islands[kind][0]):m?'雲島港':islands[kind][0];
- const f=newCrossing(index);
+ let mode=lastMode??state.night.mode??0;
+ let f=newCrossing(index);
  const k=m?.id||'sky';
- f.duration=m&&m.i!==next?.i?15:m?11:16;
- immersive(`<div class="skyframe"><canvas id="skyRide" aria-label="飛艇會自動前進，上下移動收集星光"></canvas>
- <div class="rideHud"><h2 id="heading">${dest}</h2><b id="caught">${pixel('star')} 0 / 6</b><button id="hold" hidden>暫停</button><button id="coast">${m?'直接抵達':'回到地圖'}</button></div>
+ function init(mode){
+  f=newCrossing(index);setWindGame(f,kind,index,mode);f.duration=mode===2?18:m&&m.i===next?.i?14:18
+ }
+ init(mode);
+ immersive(`<div class="skyframe"><canvas id="skyRide" aria-label="飛艇會自動前進，按上下方向鍵或拖曳調整高度，追風賽與救援模式可以按空白鍵衝刺"></canvas>
+ <div class="rideHud"><h2 id="heading">${dest}</h2><b id="caught">${pixel('star')} 0 / 6</b><button id="hold" hidden>暫停</button><button id="coast">${m?'直接抵達':directIsland!==null?'回信簿':'回到地圖'}</button></div>
  <div class="travelLine"><i id="travelBar"></i></div>
- <div class="cruiseNote" id="rideCard"></div>
- <div id="rudder" hidden><button aria-label="往上飛" id="rise">上升</button><button aria-label="往下飛" id="sink">下降</button></div>
+ <div id="windPing" role="status" hidden></div><div class="cruiseNote" id="rideCard"></div>
+ <div id="rudder" hidden><button aria-label="往上飛" id="rise">上升</button><button id="boost">衝刺</button><button aria-label="往下飛" id="sink">下降</button></div>
  </div>`,'skyJourney');
- const canvas=$('#skyRide'),card=$('#rideCard');
+ const canvas=$('#skyRide'),card=$('#rideCard'),boost=$('#boost'),ping=$('#windPing');
+ function dash(){if(useDash(f))sound('gem')}
+ boost.onclick=dash;
  let t=0,direction=0,dragging=false,done=false,sparks=[],old=0;
  function onward(){from='';if(next)return launch(next);if(m&&missions.every(passed))return examPage();if(directIsland!==null)return bookshelf();home()}
  function pause(){
   if(done)return;
-  f.paused=true;direction=0;dragging=false;
+  f.paused=true;direction=0;dragging=false;ping.hidden=true;
   $('#hold').hidden=true;$('#rudder').hidden=true;card.hidden=false;
-  card.innerHTML=`<h2>${f.elapsed?'暫停飛行':esc(state.night.name)+'，準備起飛！'}</h2><p>飛艇會自己前進。上下拖曳或按方向鍵，沿途收集星光。快到岸時，試著接住帶翅膀的信！漏掉也能抵達。</p><button class="primary" id="beginRide">${f.elapsed?'繼續飛行':'起飛'}</button>`;
-  $('#beginRide').onclick=()=>{card.hidden=true;$('#hold').hidden=false;$('#rudder').hidden=false;f.paused=false;$('#hold').focus({preventScroll:true})};
+  $('#caught').textContent=windStatus(f);
+  card.innerHTML=`<h2>${f.elapsed?'暫停飛行':esc(state.night.name)+' · '+windCourses[kind]}</h2>
+  ${!f.elapsed?'<div class="routeTabs">'+skyGames.map(([name],i)=>'<button id="skyMode'+i+'" aria-pressed="'+(mode===i)+'">'+name+'</button>').join('')+'</div>':''}
+  <p>${skyGames[mode][1]}</p><p class="skyKeys">拖曳或按 ↑ ↓ 控制高度。${mode===2?'':'空白鍵或按鈕衝刺。'}</p>
+  <details class="skyMore"><summary>拿勳章的方法</summary><p>${['穿過 2、4 個環各一枚。六環全過又沒被雷擊，再一枚。','救一隻、一對，各一枚。三隻到齊又沒被雷擊，再一枚。','接到 2、4 顆星各一枚。拿到全部星光和信件，再一枚。'][mode]}每座島每枚勳章首次取得加 5 星晶。${mode!==2?'岔路上方金環加 30 分，下方綠環補滿衝刺並獲護盾。看到「衝刺時機」再衝過雷雲可得 50 分。':''}</p></details>
+  <button class="primary" id="beginRide">${f.elapsed?'繼續飛行':'起飛'}</button>`;
+  if(!f.elapsed)skyGames.forEach((_,i)=>$('#skyMode'+i).onclick=()=>{mode=i;init(mode);pause();$('#skyMode'+i).focus({preventScroll:true})});
+  $('#beginRide').onclick=()=>{state.night.mode=mode;save();card.hidden=true;$('#hold').hidden=false;$('#rudder').hidden=false;f.paused=false;$('#hold').focus({preventScroll:true})};
   $('#beginRide').focus({preventScroll:true})
  }
  function land(){
-  done=true;$('#hold').hidden=true;$('#rudder').hidden=true;card.hidden=false;
+  done=true;ping.hidden=true;const tally=bankFlight(f,state.night);$('#hold').hidden=true;$('#rudder').hidden=true;card.hidden=false;
   if(f.book){state.shelf??={};state.shelf[kind]=true}
   state.skies??={};state.skies[k]=Math.max(f.score,state.skies[k]||0);save();sound('win');
-  card.innerHTML=`<h2>${esc(state.night.name)}平安抵達！</h2>${f.book?`<p class="parcelText"><b class="letterTag">《${driftNotes[kind][0]}》</b><br>${driftNotes[kind][1]}</p>`:''}<p>這趟接住了 ${f.score} 顆星光　·　最佳 ${state.skies[k]} / 6</p><div><button class="link" id="againRide">再飛一次</button><button class="primary" id="disembark">${next?'進入下一關':m&&missions.every(passed)?'實作挑戰':directIsland!==null?'回漂流信簿':'回到地圖'}</button></div>`;
-  $('#disembark').onclick=onward;$('#againRide').onclick=()=>cruise(next,m,directIsland);
+  card.innerHTML=`<h2>${esc(state.night.name)}平安抵達！</h2>${f.book?`<p class="parcelText"><b class="letterTag">《${driftNotes[kind][0]}》</b><br>${driftNotes[kind][1]}</p>`:''}<p class="medalReport">${starsFor(tally.medals)}　${windScore(f)} 分　·　最佳 ${tally.best} 分<br>${['穿環 '+f.rings+' 次，最長連擊 '+f.longest,'救回 '+f.rescue+' 隻小雲鯨','接住 '+f.score+' / 6 顆星光'][mode]}　${tally.earned?'＋'+tally.earned+' 星晶':'共 '+balance()+' 星晶'}</p>${f.perfect?'<div class="aceLine">精準衝刺 × '+f.perfect+'</div>':''}<div><button class="link" id="againRide">再飛一次</button><button class="primary" id="disembark">${next?'進入下一關':m&&missions.every(passed)?'實作挑戰':directIsland!==null?'回漂流信簿':'回到地圖'}</button></div>`;
+  $('#disembark').onclick=onward;$('#againRide').onclick=()=>cruise(next,m,directIsland,mode,kind);
   $('#coast').hidden=true;$('#disembark').focus({preventScroll:true})
  }
  $('#coast').onclick=onward;$('#hold').onclick=pause;pause();
@@ -163,18 +175,28 @@ function cruise(next=null,m=null,directIsland=null){
    if(document.hidden&&!done&&!f.paused)pause();
    if(!f.paused&&!done)t+=dt;
    const w=a.w,h=a.h,slow=stillSky();
-   for(let left=dt;left>0;left-=.025)advanceCrossing(f,Math.min(left,.025),direction);
+   for(let left=dt;left>0;left-=.025)advanceWind(f,Math.min(left,.025),direction);
+   if(!f.paused&&!done){
+    const msg=closeToBolt(f)?'衝刺時機！':f.time<f.until?f.text:'';
+    if(ping.textContent!==msg)ping.textContent=msg;ping.hidden=!msg;
+    const status=windStatus(f);if($('#caught').textContent!==status)$('#caught').textContent=status
+   }
+   boost.hidden=mode===2;boost.disabled=!!f.dash||!f.power;
+   const status=f.dash?'衝刺中':f.power?'衝刺 × '+f.power:'穿環充能';
+   if(boost.textContent!==status)boost.textContent=status;
    a.drawSky(slow?0:t,slow?0:f.u*640,kind);
    const s=Math.min(w/310,h/188,1.4),z=Math.min(w/320,h/200,1.4);
    const end=Math.max(0,(f.u-.76)/.24),dock=w*(1.26-.48*end);
    const shipX=w*.20+end*(w*.58-70*z),shipY=h*f.y;
+   if(f.flashed>0&&!slow){a.rect(0,0,3,h,'#ffb397');a.rect(w-3,0,3,h,'#ffb397')}
    if(f.u<.18)a.islandArt(w*(.02-2*f.u),h*.69,z*.8,m?.i??0,t);
    a.islandArt(dock,h*.5+17*z,z,kind,t);
-   const horizon=w*2.9;
+   const horizon=w*(w/h<1?4.3:3.45);
+   drawWindObjects(a,f,shipX,horizon,slow?0:t,slow,w*.20);
    for(let star of f.stars){
     let x=w*.20+(star.u-f.u)*horizon;
     if(x<-16||x>w+16)continue;
-    if(!star.taken)a.star(x,h*star.y,t);
+    if(!star.taken&&!f.pods.some(q=>q.u===star.u))a.star(x,h*star.y,slow?0:t);
     if(star.taken&&!star.twinkled){
      star.twinkled=true;
      for(let j=0;j<9;j++)sparks.push({x,y:h*star.y,a:j*.7,life:1})
@@ -182,8 +204,8 @@ function cruise(next=null,m=null,directIsland=null){
    }
    const letterX=w*.2+(.782-f.u)*horizon;
    if(!f.book&&letterX<w+22&&letterX>-22)drawParcel(a,letterX,h*.51,slow?0:t);
-   if(f.book&&!f.chimed){f.chimed=true;sound('gem');$('#caught').innerHTML=pixel('star')+' '+f.score+' / 6　收到信了'}
-   if(f.score>old){old=f.score;sound('gem');$('#caught').innerHTML=pixel('star')+' '+old+' / 6'}
+   if(f.book&&!f.chimed){f.chimed=true;sound('gem')}
+   if(f.score>old){old=f.score;sound('gem')}
    if(!slow)for(let p of sparks){
     if(!f.paused)p.life-=dt*2.4;
     const q=(1-p.life)*32;
@@ -196,6 +218,7 @@ function cruise(next=null,m=null,directIsland=null){
    if(f.landed&&!done)land()
  },e=>{
   if(done||f.paused)return;
+  if(e.key===' '&&mode!==2){e.preventDefault();if(e.type==='keydown'&&!e.repeat)dash();return}
   let dir=({ArrowUp:-1,ArrowDown:1,w:-1,s:1})[e.key];
   if(dir){e.preventDefault();direction=e.type==='keydown'?dir:0;if(direction&&!e.repeat)f.aim=Math.max(.22,Math.min(.78,f.aim+dir*.075))}
   if(e.key==='p'&&e.type==='keydown')pause()

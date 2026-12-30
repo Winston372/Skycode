@@ -33,7 +33,7 @@ for(let iteration=0;iteration<1000;iteration++){
 console.log("Passed five gate programs, model, inference checks, 1000 flight maps");
 const vm=require('node:vm'),fs=require('node:fs');
 let context=vm.createContext({console});
-for(let x of ['course','model','arcade','thinking','flights','simulation','cockpit','laboratory','progress','transfer','sky','cruise','stories','primer','lessons','post','bridge','lens','mail','dispatch','sort','ridge','delivery','coach'])vm.runInContext(fs.readFileSync('dist/'+x+'.js','utf8'),context);
+for(let x of ['course','model','arcade','thinking','flights','simulation','cockpit','laboratory','progress','transfer','sky','cruise','stories','primer','lessons','post','bridge','lens','mail','dispatch','sort','ridge','delivery','coach','twilight','serial','hints','fleet','wind'])vm.runInContext(fs.readFileSync('dist/'+x+'.js','utf8'),context);
 let exercises=vm.runInContext('variations',context);
 for(let ex of exercises) console.log(ex.id,ex.title,ex.tests[0]);
 assert.equal(exercises.length,13);
@@ -314,7 +314,7 @@ async function beginnerChecks(){
      for(const hit of html.matchAll(/id="([\w-]+)"/g)){
       const child=el('#'+hit[1]);child.disabled=false;child.hidden=false;child.textContent='';
      }
-     for(const name of ['distance','seed','piece','apply','guess','c','card','wing','dye','sheet','bit','routepick','audit','examine','hop']){
+     for(const name of ['distance','seed','piece','apply','guess','c','card','wing','dye','sheet','bit','routepick','hull','audit','examine','hop']){
       if(!html.includes('data-'+name+'='))continue;
       const options=Array.from(html.matchAll(new RegExp('data-'+name+'="(\\d+)"','g')),a=>({dataset:{[name]:a[1]},setAttribute(k,v){this[k]=v},classList:{add(){}}}));
       groups.set('[data-'+name+']',options)
@@ -353,6 +353,14 @@ async function beginnerChecks(){
    assert(title&&why&&example&&q&&choices[valid]&&hint&&new Set(choices).size===choices.length,mission.id)
   }
  }
+ assert.match(el('#panel').innerHTML,/略過序章/);
+ assert.equal(el('#novelText').textContent.includes('見習駕駛'),true);
+ tap('readNext');tap('readPrev'); assert.equal(state.novel.offset.dawn,0);
+ for(let i=0;i<4;i++)tap('readNext');
+ assert.match(el('#reception').textContent,/往右/);
+ tap('tuneHelp');assert.match(el('#reception').textContent,/小澄/);
+ tap('readNext');tap('reply1');assert.match(el('#novelText').textContent,/附近/);
+ tap('readNext');tap('readNext');assert(state.novel.seen.dawn);
  assert.match(el('#introAct').innerHTML,/開始教學/);
  tap('introNext');tap('introNext');tap('distance',0);
  assert.match(el('#introText').innerHTML,/還差一格/);
@@ -367,7 +375,7 @@ async function beginnerChecks(){
  assert.equal(read('active.id'),'F01');
  const predict={'1-2':1,'1-3':0,'1-5':2,'F02':1,'2-3':1};
  for(const [id,[template,steps]] of Object.entries(blocks)){
-  if(id!=='F01')scene.navigate(id);
+  if(id!=='F01'){scene.navigate(id);if(el('#panel').innerHTML.includes('omitStory'))tap('omitStory')}
   assert.equal(read('active.id'),id);
   for(const page of briefs[id]){
    tap('guess',(page[5]+1)%page[4].length);assert.match(el('#learnReply').textContent,/用上面的例子再試/);
@@ -458,7 +466,10 @@ async function beginnerChecks(){
    assert(html().includes(prompt),id+' '+j);
    const action=()=>html().includes('id="pick0" class="light">'+correct)?0:1;
    const first=action();
-   tap('pick'+(1-first));assert.equal(el('#fieldReply').textContent,reason);
+   tap('pick'+(1-first));assert(el('#pipHelp').innerHTML.includes(read('journeyPrompts')[id][j]));assert.match(el('#fieldReply').textContent,/再試/);
+   assert(!el('#pipHelp').innerHTML.includes('試著選「'));
+   tap('nextHelp');assert(el('#pipHelp').innerHTML.includes(read('esc')(lesson.stages[j][1])));
+   tap('nextHelp');assert(el('#pipHelp').innerHTML.includes(reason));assert(el('#pipHelp').innerHTML.includes(correct));
    assert(html().includes(prompt));
    tap('showField');assert(html().includes(lesson.stages[j][0]));
    tap('perform');assert(html().includes(prompt));assert.equal(action(),first);
@@ -490,7 +501,7 @@ async function beginnerChecks(){
   }
   go();assert(html().includes(read('esc')(question)));
   const pick=n=>groups.get('[data-c]').find(opt=>+opt.dataset.c===n).onclick();
-  pick(1);assert(el('#result').textContent.includes(example));
+  pick(1);assert(el('#pipHelp').innerHTML.includes(read('esc')(body)));tap('nextHelp');assert(el('#pipHelp').innerHTML.includes(read('esc')(example)));
   tap('seeExample');assert(html().includes(title));go();
   pick(0);assert.equal(el('#result').textContent,why);
   tap('go')
@@ -558,7 +569,7 @@ async function beginnerChecks(){
   const inp=el('#patchInput'),form=el('#patchForm');
   async function check(x){inp.value=x;inp.oninput();await form.onsubmit({preventDefault(){}})}
   await check(broken);assert.equal(el('#patchReport').className,'patchMiss',id+' starter should fail');
-  tap('nudgePatch');assert.equal(el('#patchReport').textContent,hint);
+  assert.match(el('#pipHelp').innerHTML,/1 \/ 3/);tap('nextHelp');tap('nextHelp');assert(el('#pipHelp').innerHTML.includes(read('esc')(hint)));
   await check(answer);
   assert.equal(el('#patchReport').className,'patchOK',id+' '+el('#patchReport').textContent);
   assert.match(el('#patchResult').innerHTML,/markPatch/);
@@ -578,7 +589,7 @@ async function beginnerChecks(){
  inputEl.value='a[mid] > t';inputEl.oninput();
  await pending;assert(!el('#patchResult').innerHTML);
  scene.home();
- for(const target of ['#try','#learn','#web','#code','#ai','#slope','#story','#detective','#flight']){
+ for(const target of ['#try','#learn','#web','#code','#ai','#slope','#story','#detective','#flight','#fly','#chapters','#dock']){
   scene.window.location={hash:target};assert(scene.enterDemo());scene.home()
  }
  const pair=scene.twinNets();let models=pair(100);
@@ -606,7 +617,7 @@ async function beginnerChecks(){
   assert.equal(scene.letterCount(),i+1);assert(html().includes('letterView'));
   if(i===0||i===3)tap('letterOpt1');else tap('postTurn');
   if(i===4)assert.match(el('#postText').textContent,/值夜/);
-  tap('postTurn');assert.match(html(),/駕駛飛艇/);scene.home()
+  tap('postTurn');if(i===4){assert.match(html(),/終章/);tap('omitStory')}assert.match(html(),/駕駛飛艇/);scene.home()
  }
  const reward=read('balance()');scene.navigate('letter3');tap('letterOpt0');tap('postTurn');
  scene.navigate('letter4');tap('postTurn');assert.match(el('#postText').textContent,/碼頭上的孩子/);
@@ -614,10 +625,11 @@ async function beginnerChecks(){
  state.shelf={2:true};
  const restored5=scene.mergedSave(fresh(),{game:'Skycode',schema:5,progress:state});
  assert.equal(restored5.post[0],1);assert.equal(restored5.post[3],0);assert(restored5.shelf[2]);
- assert.equal(restored5.patches['5-3'],'a[mid] > t');assert.equal(restored5.schema,6);
+ assert.equal(restored5.patches['5-3'],'a[mid] > t');assert.equal(restored5.schema,7);
  assert.equal(scene.letterCount(restored5),5);
  for(const which of ['charts','logbook','books','slope','twins','walk-5-3'])vm.runInContext('navigate("'+which+'")',offline);
  await require('./tools/night-test.cjs')({scene,read,tap,el,html,state,runSample,offline,ctx,store,fresh,groups});
+ require("./tools/voyage-test.cjs")({scene,read,tap,el,html,state,ctx,fresh,groups});
  console.log('V5 passed: 5 letters, 2 endings, 15 guided repairs, '+moves+' walkthrough frames, 195 supplemental tests, both training experiments and save migration.');
 
  console.log('V4 passed:',decisions,'guided decisions and all',questions,'quiz examples, daily lesson, V3 replay, save merge, offline tutorial link.');
