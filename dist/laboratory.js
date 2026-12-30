@@ -79,6 +79,6 @@ function weatherUI(m,b,setup){
 }
 function laboratory(){
  from='labs';
- openPage('AI 實驗室','訓練、驗證與試飛',speech('把你訓練的模型接到飛艇上。兩個實驗都在這台裝置裡計算，可以反覆換架構、重新訓練。')+
- `<div class="list">${[['雙感測器試飛','XOR · 隱藏層與學習率','4-3','F07',state.model],['霧海預警站','模擬資料 · 漏報、誤報與測試集','LAB2','F08',state.weather]].map(([title,detail,lesson,level,model],i)=>`<section class="box labtile"><h3>${title}</h3><small>${detail}</small><p>${!model?'尚未儲存模型，可用展示模型試飛。':i===0?`已裝載 · ${model.width} 顆隱藏神經元 · ${model.epoch} 輪`:`已裝載 · ${model.rounds} 輪 · 預警門檻 ${Number(model.cutoff).toFixed(2)}`}</p><div class="actions">${btn('程式試飛',level,'light')}${btn(model?'再做實驗':'進入實驗',lesson)}</div></section>`).join('')}</div><div class="actions">${btn('2035 雲島提案','5-7','link')}${btn('AI 知識航線','catAI','alt')}</div>`)
+ openPage('AI 實驗室','訓練、驗證與試飛',speech('把你訓練的模型接到飛艇上。這些實驗都在這台裝置裡計算，可以反覆換架構、重新訓練。')+
+ `<div class="journalWays">${btn('試調學習率','slope','light')}${btn('兩個模型一起練','twins','alt')}</div><button class="row" data-go="signal"><span>霧裡的回音<small>用近鄰投票分信，決定什麼時候請人接手。</small></span></button><div class="list">${[['雙感測器試飛','XOR · 隱藏層與學習率','4-3','F07',state.model],['霧海預警站','模擬資料 · 漏報、誤報與測試集','LAB2','F08',state.weather]].map(([title,detail,lesson,level,model],i)=>`<section class="box labtile"><h3>${title}</h3><small>${detail}</small><p>${!model?'尚未儲存模型，可用展示模型試飛。':i===0?`已裝載 · ${model.width} 顆隱藏神經元 · ${model.epoch} 輪`:`已裝載 · ${model.rounds} 輪 · 預警門檻 ${Number(model.cutoff).toFixed(2)}`}</p><div class="actions">${btn('程式試飛',level,'light')}${btn(model?'再做實驗':'進入實驗',lesson)}</div></section>`).join('')}</div><div class="actions">${btn('2035 雲島提案','5-7','link')}${btn('AI 知識航線','catAI','alt')}</div>`)
 }

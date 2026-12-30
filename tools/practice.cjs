@@ -5,7 +5,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'../practice');
 fs.mkdirSync(root,{recursive:true});
 const cases={};
-for(const m of all.filter(m=>m.type==='code')){
+for(const m of [...all.filter(m=>m.type==='code'),...require('./night-exercises.cjs')]){
  const file=path.join(root,m.id+'.py');
  const [input,output]=m.tests[0];
  const comment=t=>t.split('\n').map(x=>'# '+x).join('\n');

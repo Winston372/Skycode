@@ -48,13 +48,14 @@ function sound(type='tap'){
  }catch{}
 }
 function mapView(scroll=false){
+ $('.mark').innerHTML=pixel('ship',state.night.paint);
  let m=current(),n=count(missions),win=n===missions.length;
  document.body.classList.toggle('still',state.still);
  $('#nodes').innerHTML=islands.map(([name,tag,info,x,y],i)=>{
  let cur=i===m.i&&!win,open=i<=m.i,cleared=count(chapters[i])===chapters[i].length;
  return `<button style="top:${y}%;left:${x}%" class="isle ${cur?'current':open||cleared?'open':''}" data-isle="${i}" aria-label="${name}，${tag}，${cur?'目前島嶼':open?'查看任務':'查看航線'}">${cur?`<span class="pin">${pixel("arrow")}</span>`:''}<span class="sign">${cur?'':cleared?icon('check'):''}${name}</span></button>`
  }).join('');
- $('#quest').innerHTML=`<button class="fox" data-go="help" aria-label="小帆的航行指南"><img src="pip.webp" alt=""></button><div class="ticket"><div class="line"><span class="kicker">${islands[m.i][0]}　${count(chapters[m.i])} / ${chapters[m.i].length}</span></div><h2>${win?'雲島已全數復航':m.title}</h2><p>${win?'挑戰三題限時程式實作。':n===0?'跟小帆學會第一個指令。':m.tag}</p><button class="primary" data-go="${win?'exam':!state.welcomed&&!n?'welcome':'start'}">${icon('play')}${win?'實作挑戰':n?'繼續冒險':'開始冒險'}</button></div>`;
+ $('#quest').innerHTML=`<button class="fox" data-go="help" aria-label="小帆的航行指南"><img src="pip.webp" alt=""></button><div class="ticket"><div class="line"><span class="kicker">${islands[m.i][0]}　${count(chapters[m.i])} / ${chapters[m.i].length}</span></div><h2>${win?'雲島已全數復航':m.title}</h2><p>${win?'挑戰三題限時程式實作。':lighthouseGoals[m.id]||m.tag}</p><button class="primary" data-go="${win?'exam':!state.welcomed&&!n?'welcome':'start'}">${icon('play')}${win?'實作挑戰':n?'繼續冒險':'開始冒險'}</button></div>`;
  if(scroll)centre(m.i);
 }
 function centre(i){let s=$('#sea');s.scrollLeft=s.scrollWidth*islands[i][3]/100-s.clientWidth/2}
@@ -74,27 +75,27 @@ const speech=t=>`<div class="speech"><img src="pip.webp" alt="小帆"><div>${esc
 const row=m=>`<button class="row ${passed(m)?'done':m===current()?'selected':''}" data-id="${m.id}"><b class="num">${passed(m)?icon('check'):m.id}</b><span>${m.title}<small>${m.type==='gate'?'島嶼試飛':({pilot:'程式試飛',weather:'AI 實驗',code:'寫程式',quiz:'情境判斷',story:'跟著做',neuron:'動手調整',idea:'寫提案',route:'航線挑戰',lab:'模型實驗'})[m.type]} · ${m.tag}</small></span>${passed(m)?(guidedOnly(state,m)?'<small>引導完成</small>':'<small>重玩</small>'):`<b class="gems">${icon('gem')}${gems(m)}</b>`}</button>`;
 function island(i){
  from='isle'+i;let [name,tag,info]=islands[i],ch=chapters[i];
- openPage(name,`第 ${i+1} 島　·　${tag}　·　${count(ch)} / ${ch.length}`,speech(info)+(current().i<i?`<p class="muted">主航線尚未抵達，可以先試玩任一關。試玩也會保留進度。</p>`:'')+`<div class="list">${ch.map(row).join('')}</div><div class="actions">${btn('所有航線','journal','light')}${btn(count(ch)===ch.length?'重玩本島':'接續這座島',(ch.find(x=>!passed(x))||ch[0]).id)}</div>`)
+ openPage(name,`第 ${i+1} 島　·　${tag}　·　${count(ch)} / ${ch.length}`,speech(lighthouseGoals[ch.find(x=>!passed(x))?.id]||info)+(current().i<i?`<p class="muted">主航線尚未抵達，可以先試玩任一關。試玩也會保留進度。</p>`:'')+`<div class="list">${ch.map(row).join('')}</div><div class="actions">${btn('所有航線','journal','light')}${btn(count(ch)===ch.length?'重玩本島':'接續這座島',(ch.find(x=>!passed(x))||ch[0]).id)}</div>`)
 }
 function journal(section='全部'){
  from='journal';
  let cats={'全部':missions,'試飛':missions.filter(x=>['route','gate','pilot'].includes(x.type)),'Python':missions.filter(x=>['code','pilot'].includes(x.type)),'AI':missions.filter(x=>x.i===2||x.i===3||x.i===4&&['quiz','idea'].includes(x.type)),'網路與資安':missions.filter(x=>x.i===1&&x.type!=='code'||x.title==='守護飛行紀錄'),'未來發想':missions.filter(x=>x.i===4&&['quiz','idea'].includes(x.type))};
  openPage('航行日誌',`等級 ${1+Math.floor(count(missions)/5)}　·　${20*count(missions)} XP　·　${balance()} 星晶`,`<div class="trio"><div class="box"><b>${count(missions)} / ${missions.length}</b>主線任務</div><div class="box"><b>${count(cats.Python)} / ${cats.Python.length}</b>程式實作</div><div class="box"><b>${count(missions.filter(x=>x.type==='gate'))} / 5</b>島嶼試飛</div></div>
- ${reviewCard()}<button class="row selected" data-go="skills"><b class="num">&lt;/&gt;</b><span>程式修練場<small>找反例、逐行除錯、空白起步</small></span>${count(variations)} / 13</button><div class="pills" style="margin-top:15px">${Object.keys(cats).map(x=>btn(x,'cat'+x,x===section?'active':'')).join('')}</div>
+ <div class="journalWays">${btn('第六盞燈　'+letterCount()+' / 5','logbook','light')}${btn('動手推演','charts','alt')}</div>${berthSuggest()||reviewCard()}<button class="row selected" data-go="skills"><b class="num">&lt;/&gt;</b><span>程式修練場<small>找反例、逐行除錯、空白起步</small></span>${count(variations)} / 13</button><div class="pills" style="margin-top:15px">${Object.keys(cats).map(x=>btn(x,'cat'+x,x===section?'active':'')).join('')}</div>
  <div class="list">${section==='全部'?islands.map(([name,tag,info],i)=>`<button class="row" data-isle="${i}"><b class="num">${i+1}</b><span>${name}<small>${tag}</small></span>${count(chapters[i])} / ${chapters[i].length}</button>`).join(''):cats[section].map(row).join('')}</div><div class="actions">${btn('自由試飛','arcade','link')}${btn('實作挑戰','exam','alt')}${btn('繼續主線','start')}</div>`)
 }
 function guide(){
  openPage('小帆的航行指南','雲島航記 · SKYCODE',speech('我是小帆，你的領航狐。每次試飛前，先猜我會走哪條路。碰到雷雲，就從回放找出第一個出錯的步驟！')+`<div class="stack"><div class="box"><b>設計航線，試飛，再修正</b><br>點指令排路徑，避開雷雲收集星晶。接著設計能判讀不同訊號的規則，最後由你訓練的模型或程式接手駕駛。</div><div class="box"><b>五座島，十次程式試飛</b><br>每島都有兩次程式試飛和一次島嶼考驗。通過任務可獲星晶和 20 XP，每 100 XP 升一級。日誌能自由選關，主線依序前進。</div><div class="box"><b>想先試玩 AI 或資安？</b><br>從飛艇港開啟 AI 實驗室或雲海兜風，或在航行日誌進入程式修練場、依主題選關。答錯可以無限重試。日誌會推薦卡住的題目，並在通關一天後提醒複習。再度完成後，複習間隔會延長到三天、七天。每日挑戰會優先安排曾經卡關的觀念。</div></div><div class="actions">${btn('新手教學','welcome','light')}${btn('登上飛艇','start')}</div>`)
 }
 function settings(){
- openPage('遊戲設定','領航員偏好',`<div class="list">${[['sound','操作音效'],['still','減少動態效果'],['noClass','略過關前教學，直接挑戰']].map(([k,t])=>`<button class="row" data-go="toggle${k}"><span>${t}</span><b class="chip">${state[k]?'開啟':'關閉'}</b></button>`).join('')}<p class="muted">${available?'進度、程式草稿和提案存在此瀏覽器。清除網站資料會移除存檔。':'無法寫入本機儲存空間，關閉後進度會遺失。'}</p><div class="box transfer"><b>移動學習進度</b><p>匯出的 JSON 會包含程式草稿、提案文字與模型，請妥善保管。匯入會保留現有草稿及模型，合併通關與星數。限時測驗計時與分數只留在原裝置。</p><div class="actions"><button class="light" id="saveOut">匯出進度</button><button class="alt" id="saveIn">匯入進度</button></div><input hidden type="file" id="saveFile" accept=".json,application/json"><p id="transferStatus" role="status"></p><button class="primary" id="acceptSave" hidden>確認合併</button></div><details><summary>學習資料與適用範圍</summary><p>課程為原創練習。APCS 實作參考中高級資料結構範圍，未經官方認證。程式題使用教學版 Python 子集。</p><ul><li><a href="https://apcs.csie.ntnu.edu.tw/" target="_blank" rel="noopener">APCS 官方網站</a></li><li><a href="https://developer.mozilla.org/zh-TW/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works" target="_blank" rel="noopener">MDN 網路如何運作</a></li><li><a href="https://www.cisa.gov/secure-our-world" target="_blank" rel="noopener">CISA 網路安全</a></li><li><a href="https://developers.google.com/machine-learning/crash-course" target="_blank" rel="noopener">Google 機器學習速成課程</a></li></ul></details></div><div class="actions">${btn('玩法說明','help','light')}${btn('回到地圖','home')}</div>`)
+ openPage('遊戲設定','領航員偏好',`<div class="list">${[['sound','操作音效'],['still','減少動態效果'],['noClass','略過關前教學，直接挑戰']].map(([k,t])=>`<button class="row" data-go="toggle${k}"><span>${t}</span><b class="chip">${state[k]?'開啟':'關閉'}</b></button>`).join('')}<p class="muted">${available?'進度、程式草稿和提案存在此瀏覽器。清除網站資料會移除存檔。':'無法寫入本機儲存空間，關閉後進度會遺失。'}</p><div class="box transfer"><b>移動學習進度</b><p>匯出的 JSON 會包含外傳進度、船名、程式草稿、提案文字與模型，請妥善保管。匯入會保留現有草稿及模型，合併通關與星數。限時測驗計時與分數只留在原裝置。</p><div class="actions"><button class="light" id="saveOut">匯出進度</button><button class="alt" id="saveIn">匯入進度</button></div><input hidden type="file" id="saveFile" accept=".json,application/json"><p id="transferStatus" role="status"></p><button class="primary" id="acceptSave" hidden>確認合併</button></div><details><summary>學習資料與適用範圍</summary><p>課程為原創練習。APCS 實作參考中高級資料結構範圍，未經官方認證。程式題使用教學版 Python 子集。</p><ul><li><a href="https://apcs.csie.ntnu.edu.tw/" target="_blank" rel="noopener">APCS 官方網站</a></li><li><a href="https://developer.mozilla.org/zh-TW/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works" target="_blank" rel="noopener">MDN 網路如何運作</a></li><li><a href="https://www.cisa.gov/secure-our-world" target="_blank" rel="noopener">CISA 網路安全</a></li><li><a href="https://developers.google.com/machine-learning/crash-course" target="_blank" rel="noopener">Google 機器學習速成課程</a></li></ul></details></div><div class="actions">${btn('玩法說明','help','light')}${btn('回到地圖','home')}</div>`)
  setupTransfer()
 }
 function collection(){
  openPage('星晶收藏','首次通關與每日挑戰獎勵',`<h2 class="gems">${icon('gem')} ${balance()} 顆星晶</h2><p>蒐集星晶，替小帆留下每一段冒險的紀念章。</p><div class="list">${['風之羽','星光鏡','神經水晶','飛行引擎','王城徽記'].map((name,i)=>{let n=[10,100,220,360,500][i],ok=balance()>=n;return `<div class="row ${ok?'done':''}"><b class="num">${icon(ok?'star':'lock')}</b><span>${name}<small>${n} 顆星晶</small></span>${ok?'已收藏':'還差 '+(n-balance())+' 顆'}</div>`}).join('')}</div><div class="actions">${btn('每日挑戰','daily','light')}${btn('繼續冒險','start')}</div>`)
 }
 function feedback(t,ok=false){let f=$('#result');if(!f)return;f.textContent=t;f.classList.toggle('ok',ok);if(t&&f.getBoundingClientRect().bottom>modal.getBoundingClientRect().bottom-25)f.scrollIntoView({block:'nearest'})}
-function miss(t){sound('bad');feedback(t);if(active&&!active.free&&!active.daily){state.wrong[active.id]=day();save()}}
+function miss(t){sound('bad');feedback(t);if(active&&!active.free&&!active.daily){state.wrong[active.id]=day();tagRetry(active.id);save()}}
 function launch(m,direct=false){
  if(!m)return;
  if(m.type==='story')return storyPage(m,direct||!!state.noClass);
@@ -104,7 +105,8 @@ function launch(m,direct=false){
   if(basicTour&&m.i===0&&lessonFor(m))return learn(m);
   if(lessonFor(m)&&!passed(m)&&!state.noClass){
    if(!state.learned?.[m.id])return learn(m);
-   if(blocks[m.id]&&!state.own?.[m.id])return assemble(m)
+   if(blocks[m.id]&&!state.own?.[m.id])return assemble(m);
+   if(planes[m.id]&&!state.draft[m.id]&&!state.own?.[m.id])return patchBay(m)
   }
  }
  if(m.variant)m.tests=m.build();active=m;if(!m.free&&from==='arcade')from='';
@@ -114,7 +116,7 @@ function launch(m,direct=false){
  if(mock)runClock();
  const body=$('#body'),actions=$('#actions');
  if(lessonFor(m)){
-  $('#tip').insertAdjacentHTML?.('beforebegin',`<div class="relearn">${btn('重看教學','teach'+m.id,'link')}${blocks[m.id]?btn('引導練習','build'+m.id,'link'):''}</div>`);
+  $('#tip').insertAdjacentHTML?.('beforebegin',`<div class="relearn">${btn('重看教學','teach'+m.id,'link')}${blocks[m.id]?btn('引導練習','build'+m.id,'link'):''}${planes[m.id]?btn('動手推演','walk-'+m.id,'link'):''}${m.id==='4-3'?btn('對照實驗','twins','link'):''}</div>`);
  }
  function setup(label,click,more=''){
   actions.innerHTML=`${m.hint&&(!mock||!timed())?btn(icon('bulb')+'提示','hint','link'):''}${more}<button id="go" class="primary">${label}</button>`;
@@ -124,11 +126,11 @@ function launch(m,direct=false){
 }
 function finish(m,coached=false){
  if(m.free)return freeWin(m);
- const daily=m.daily,first=daily?!state.daily.includes(day()):!passed(m);
+ const before=letterCount(),daily=m.daily,first=daily?!state.daily.includes(day()):!passed(m);
  if(!state.dates.includes(day()))state.dates.push(day());
  if(daily){if(first)state.daily.push(day());for(let id of m.ids)if(!m.missed?.has(id))delete state.wrong[id]}
  else {
-  if(blocks[m.id]){
+  if(blocks[m.id]||planes[m.id]){
    if(coached){state.coached??={};state.coached[m.id]=true}
    else {state.solo??={};state.solo[m.id]=true}
    delete state.own?.[m.id]
@@ -138,9 +140,9 @@ function finish(m,coached=false){
  save();mapView();sound('win');
  const mock=m.i===5,won=missions.every(passed),next=mock?exam.find(x=>!passed(x)):daily||m.variant?current():nextAfter(m);
  if(!mock&&!m.variant&&!daily){
-  if(basicTour&&m.i===0&&m!==chapters[0].at(-1))return voyageWin(m,missions[missions.indexOf(m)+1],false,first);
+  if(basicTour&&m.i===0&&m!==chapters[0].at(-1))return mailReward(m,before,()=>voyageWin(m,missions[missions.indexOf(m)+1],false,first));
   basicTour=false;
-  return voyageWin(m,next,won,first)
+  return mailReward(m,before,()=>voyageWin(m,next,won,first))
  }
  let label=mock?'程式通過測試':daily?'今日挑戰完成':['gate','pilot'].includes(m.type)?'試飛成功！':m.type==='idea'?'提案已存入日誌':'任務完成！';
  openPage(label,daily?'每日挑戰':m.id+'　·　'+m.title,`<section class="win"><img src="pip.webp" alt="小帆"><h2>${first?`${icon('gem')} +${daily?15:gems(m)} 星晶${mock||daily||m.variant?'':'　＋20 XP'}`:'再一次成功！'}</h2>${m.report?`<div class="flightReport">${starsFor(m.report.stars)}<br>用 ${m.report.lines} 行程式通過 ${m.report.legs} 條航線　·　最佳 ${state.stars[m.id]} 星</div>`:''}<p>${m.why}</p>${!mock&&!daily&&!won&&!m.variant?`<p class="muted">接下來　${next.title} · ${next.tag}</p>`:''}${won&&!mock&&!daily?'<div class="box">五座島嶼全數復航！你的下一步是獨立完成三題實作。</div>':''}<div class="actions">${btn('回到地圖','home','light')}${reasoning[m.id]?btn('挑戰變化題','V'+m.id,'alt'):''}${m.type==='pilot'?btn('所有試飛','deck','alt'):m.type==='lab'&&next?.id!=='F07'?btn('模型試飛','F07','alt'):m.type==='weather'&&next?.id!=='F08'?btn('霧海試飛','F08','alt'):''}${m.type==='idea'?btn('查看提案','5-7','alt'):''}${m.variant?btn('回修練場','skills'):mock?btn('挑戰紀錄','exam'):won?btn('實作挑戰','exam'):btn(next.type==='gate'?'進入試飛':daily||m.type==='gate'?'繼續主線':'下一關',next.id)}</div></section>`);
@@ -154,7 +156,7 @@ function bindEditor(m){
  let el=$('#src'),back=null;
  if(m.type==='code')$('#savePy').onclick=()=>{if(!el.value.trim())return feedback('請先輸入程式碼。');downloadText('Skycode-'+m.id+'.py',el.value+'\n')}
  el.oninput=()=>{state.draft[m.id]=el.value;save();feedback('');if($('#log'))$('#log').innerHTML=''};
- el.onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey||e.key==='Enter'&&!e.ctrlKey){
+ el.onkeydown=e=>{if(!e.isComposing&&(e.key==='Tab'&&!e.shiftKey||e.key==='Enter'&&!e.ctrlKey)){
   e.preventDefault();let line=el.value.slice(0,el.selectionStart).split('\n').at(-1);
   el.setRangeText(e.key==='Tab'?'    ':'\n'+line.match(/^\s*/)[0]+(line.trimEnd().endsWith(':')?'    ':''),el.selectionStart,el.selectionEnd,'end');el.oninput()
  }};
@@ -175,22 +177,30 @@ function sendJob(path,payload){
 function editorUI(m,b,setup){
  let mock=m.i===5,live=mock&&timed(),[input,output]=m.tests[0];
  b.innerHTML=`<div class="cols"><div class="stack"><div class="io"><div class="box"><b>範例輸入</b><pre>${esc(input)}</pre></div><div class="box"><b>預期輸出</b><pre>${esc(output)}</pre></div></div>
- ${!live&&reasoning[m.id]?`<details><summary>解題思維與找錯練習</summary>${challengeHTML(m)}</details>`:''}<p class="muted">輸入由測試系統提供。送出時會檢查 ${m.tests.length} 組資料，包含未顯示的情境。</p>${!live&&!m.variant?`<details><summary>解題筆記與參考解法</summary><p>${m.hint}</p><pre class="dark">${esc(m.solution)}</pre></details>`:''}${m.variant?`<div class="box">變化題沒有預填解法。卡住時，可回到 ${btn(m.original.title,m.original.id,'link')}，比較兩題的差異。</div>`:''}${pyhelp}</div><div class="stack">${editor(m)}<div id="log"></div>${!live?consoleHTML(m):''}</div></div>`;
+ ${!live&&reasoning[m.id]?`<details><summary>解題思維與找錯練習</summary>${challengeHTML(m)}</details>`:''}<p class="muted">輸入由測試系統提供。送出時會檢查 ${m.tests.length+Number(!!planes[m.id])} 組資料，包含未顯示的情境。</p>${!live&&!m.variant?`<details><summary>解題筆記與參考解法</summary><p>${m.hint}</p><pre class="dark">${esc(m.solution)}</pre></details>`:''}${m.variant?`<div class="box">變化題沒有預填解法。卡住時，可回到 ${btn(m.original.title,m.original.id,'link')}，比較兩題的差異。</div>`:''}${pyhelp}</div><div class="stack">${editor(m)}<div id="log"></div>${!live?consoleHTML(m):''}</div></div>`;
  bindEditor(m);if(!live){bindConsole(m);bindProbes(m)}
  async function run(submit){
   let s=session,src=$('#src').value;if(!src.trim())return feedback('先寫幾行程式，再執行測試。');
   if(live&&!timed())return examPage();
   $('#go').disabled=$('#sample').disabled=true;if(!live)$('#walk').disabled=true;
-  let results=await execute(src,(submit?m.tests:m.tests.slice(0,1)).map(x=>x[0]));if(session!==s)return;
+  let cases=submit?cargoTests(m):m.tests.slice(0,1);
+  let results=await execute(src,cases.map(x=>x[0]));if(session!==s)return;
   $('#go').disabled=$('#sample').disabled=false;if(!live)$('#walk').disabled=false;
   if(src!==$('#src').value)return feedback('程式已更新，請再跑一次。');
   if(live&&!timed())return examPage();
-  let bad=results.findIndex((r,i)=>r.error||r.value!==m.tests[i][1]),n=bad===-1?0:bad;
-  let r=results[n];if(!live&&bad!==-1){$('#stdin').value=m.tests[n][0];$('#report').innerHTML='';$('#guess').value=''}
+  let bad=results.findIndex((r,i)=>r.error||r.value!==cases[i][1]),n=bad===-1?0:bad;
+  let r=results[n];if(!live&&bad!==-1){$('#stdin').value=cases[n][0];$('#report').innerHTML='';$('#guess').value=''}
   if(submit&&bad===-1){if(live)state.attempt.scores[m.id]=true;return finish(m)}
   $('#log').innerHTML=`<div class="box"><b>測試 ${n+1} · 執行結果</b><pre>${esc(r.error||r.value||'（沒有輸出）')}</pre></div>`;
+  if(bad!==-1&&!live&&r.error){
+   const coach=scriptCoach(src,r.error);
+   if(coach.help)$('#log').innerHTML+=`<div class="quickHelp"><b>檢查第 ${coach.n} 行</b><p>${esc(coach.help)}</p><button class="light" id="focusLine">定位這一行</button></div>`;
+   if(coach.help)$('#focusLine').onclick=()=>goLine($('#src'),coach.n)
+  }else if(bad!==-1&&!live&&planes[m.id]){
+   $('#log').innerHTML+=`<div class="quickHelp"><b>卡住時先檢查這裡</b><p>${esc(planes[m.id][4])}</p>${btn('用小例子推演','walk-'+m.id,'light')}${berthCards[m.id]?btn('換個數字試試','drill-'+m.id,'link'):''}</div>`
+  }
   if(bad===-1)feedback('範例正確！再送出程式，檢查其他輸入。',true);
-  else miss(r.error||`第 ${n+1} 組未通過。${live?'':'已把這組輸入放進逐行追蹤。'}${live&&n?'請檢查邊界狀況。':'\n輸入\n'+m.tests[n][0].slice(0,160)+(m.tests[n][0].length>160?'…':'')+'\n預期輸出　'+m.tests[n][1]+'\n你的輸出　'+(r.value||'（空白）').slice(0,160)}`)
+  else miss(r.error||`第 ${n+1} 組未通過。${live?'':'已把這組輸入放進逐行追蹤。'}${live&&n?'請檢查邊界狀況。':'\n輸入\n'+cases[n][0].slice(0,160)+(cases[n][0].length>160?'…':'')+'\n預期輸出　'+cases[n][1]+'\n你的輸出　'+(r.value||'（空白）').slice(0,160)}`)
  }
  setup('送出程式',()=>run(true),'<button id="sample" class="alt">執行範例</button>');$('#sample').onclick=()=>run(false)
 }
@@ -287,7 +297,7 @@ function neuronUI(m,b,setup){
  b.innerHTML=`<div class="cols"><div class="stack">${['權重 w₁','權重 w₂','偏差 b'].map((t,i)=>`<label><div class="line">${t}<b id="w${i}">0</b></div><input type="range" aria-label="${t}" min="-3" max="3" step=".5" value="0" data-weight="${i}"></label>`).join('')}<div class="box">分數 = x₁ × w₁ + x₂ × w₂ + b<br>分數 ≥ 0 時輸出 1，否則輸出 0。</div></div><div class="stack" id="pred"></div></div>`;
  const draw=()=>{
   let hits=0;
-  $('#pred').innerHTML=xor.map(([x,y])=>{let z=x*v[0]+y*v[1]+v[2],t=x*y,right=+(z>=0)===t;if(right)hits++;return `<div class="row ${right?'good':'bad'}"><b>${x} · ${y}</b><span>分數 ${z}<small>輸出 ${+(z>=0)}　目標 ${t}</small></span>${icon(right?'check':'close')}</div>`}).join('')+`<b>已符合 ${hits} / 4</b>`;ok=hits===4
+  $('#pred').innerHTML=xor.map(([x,y])=>{let z=x*v[0]+y*v[1]+v[2],t=x*y,right=+(z>=0)===t;if(right)hits++;return `<div class="row ${right?'good':'bad'}"><b>${x} · ${y}</b><span>${x} × ${v[0]} + ${y} × ${v[1]} + (${v[2]}) = ${z}<small>輸出 ${+(z>=0)}　目標 ${t}</small></span>${icon(right?'check':'close')}</div>`}).join('')+`<b>已符合 ${hits} / 4</b>`;ok=hits===4
  };
  $$('[data-weight]').forEach(o=>o.oninput=()=>{let i=+o.dataset.weight;v[i]=+o.value;$('#w'+i).textContent=o.value;draw();feedback('')});
  setup('測試神經元',()=>ok?finish(m):miss('還有不符合目標的輸入。試著先讓 0、0 的分數小於零。'));draw()
@@ -311,7 +321,7 @@ function labUI(m,b,setup){
  $$('[data-width]').forEach(o=>o.onclick=()=>{width=+o.dataset.width;$$('[data-width]').forEach(x=>x.classList.toggle('active',o===x));reset()});
  $$('[data-rate]').forEach(o=>o.onclick=()=>{rate=+o.dataset.rate;$$('[data-rate]').forEach(x=>x.classList.toggle('active',o===x))});
  $('#reset').onclick=reset;
- const train=n=>{if(r.epoch>=5000)return feedback('已訓練 5000 輪。請儲存，或重置比較另一種架構。');r=net.train(n,rate);draw();feedback(width===0?'單一線性邊界無法分開 XOR。切換隱藏層，觀察相同的四筆資料。':r.correct===4&&r.loss<.15?'訓練達標！現在可以儲存這個模型並用來導航。':'繼續訓練，觀察平均損失的變化。',true)};
+ const train=n=>{if(r.epoch>=5000)return feedback('已訓練 5000 輪。請儲存，或重置比較另一種架構。');r=net.train(Math.min(n,5000-r.epoch),rate);draw();feedback(width===0?'單一線性邊界無法分開 XOR。切換隱藏層，觀察相同的四筆資料。':r.correct===4&&r.loss<.15?'訓練達標！現在可以儲存這個模型並用來導航。':'繼續訓練，觀察平均損失的變化。',true)};
  $('#train').onclick=()=>train(100);$('#one').onclick=()=>train(1);
  setup('儲存導航模型',()=>{if(r.correct<4||r.loss>=.15)return miss('模型還沒達標。'+m.hint);state.model={width,rate,epoch:r.epoch,correct:r.correct,probs:r.rows.map(x=>x.p),W:r.W,H:r.H,b:r.b};finish(m)},state.model?btn('使用已存模型試飛','4-7','light'):'');draw()
 }
@@ -357,7 +367,9 @@ function examPage(){
  runClock()
 }
 function navigate(g){
- if(!g)return;if(g.startsWith('random'))return flight(+g.slice(-1));
+ if(!g)return;
+ if(g.startsWith('drill-'))return recall(g.slice(6));
+ if(g.startsWith('random'))return flight(+g.slice(-1));
  if(g.startsWith('isle'))return island(+g.slice(4));
  if(g.startsWith('cat'))return journal(g.slice(3));
  if(g.startsWith('toggle')){let k=g.slice(6);state[k]=!state[k];save();mapView();return settings()}
@@ -367,8 +379,16 @@ function navigate(g){
  }
  if(g.startsWith('teach'))return learn(all.find(x=>x.id===g.slice(5)));
  if(g.startsWith('build'))return assemble(all.find(x=>x.id===g.slice(5)));
- if(g.startsWith('own'))return launch(all.find(x=>x.id===g.slice(3)),true);
- const funcs={welcome:()=>welcome(true),hangar,ride:()=>cruise(),deck,labs:laboratory,compare:searchLab,skills:workshop,arcade,journal,settings,help:guide,collection,daily,practice,exam:examPage,home,lab:()=>{from='';launch(course[3][2])},start:()=>{from='';launch(current())}};
+ if(g.startsWith('walk-'))return sceneSteps(missions.find(m=>m.id===g.slice(5)));
+ if(g.startsWith('letter'))return letterPage(Number(g.slice(6)));
+ if(g.startsWith('own')){
+  const m=all.find(x=>x.id===g.slice(3));
+  if(m&&planes[m.id]){state.own??={};state.own[m.id]=true;save()}
+  return launch(m,true)
+ }
+ if(g.startsWith('sail-'))return cruise(null,null,+g.slice(5));
+ if(g.startsWith('fault-'))return faultHunt(g.slice(6));
+ const funcs={drop:()=>mailDrop(),resumeDrop:()=>mailDrop(true),drills:drillMenu,mail:nightDesk,dock:paintShop,dispatch:()=>dispatchPage(),relay:()=>relayPage(),signal:signalIntro,ridge:ridgeGame,ridgeCode,finalPost:lastPost,tune:tuneRadio,cases:faultBoard,books:bookshelf,charts:chartRoom,logbook,twins:compareLab,slope:()=>slopeLab(),welcome:()=>welcome(true),hangar,ride:()=>cruise(),deck,labs:laboratory,compare:searchLab,skills:workshop,arcade,journal,settings,help:guide,collection,daily,practice,exam:examPage,home,lab:()=>{from='';launch(course[3][2])},start:()=>{from='';launch(current())}};
  if(funcs[g])funcs[g]();else launch(all.find(m=>m.id===g))
 }
 document.addEventListener('click',e=>{
@@ -380,6 +400,10 @@ window.addEventListener('resize',()=>centre(current().i));
 mapView(true);
 // Direct lesson link, including for players with a V3 save or skip preference.
 function openWebLesson(){from='isle1';storyPage(course[1][0])}
-window.addEventListener('hashchange',()=>{if(window.location?.hash==='#web')openWebLesson()});
-if(window.location?.hash==='#web')openWebLesson();
-else if(!state.welcomed)welcome();
+function enterDemo(){
+ const entry=({'#drop':()=>mailDrop(),'#mail':nightDesk,'#dock':paintShop,'#print':()=>dispatchPage(),'#network':()=>relayPage(),'#signals':signalIntro,'#ridge':ridgeGame,'#dp':ridgeCode,'#drills':drillMenu,'#web':openWebLesson,'#code':chartRoom,'#detective':faultBoard,'#flight':bookshelf,'#ai':compareLab,'#story':tuneRadio,'#learn':()=>welcome(true),'#slope':()=>slopeLab(),'#try':()=>sceneSteps(course[0][1])})[window.location?.hash];
+ if(!entry)return false;
+ basicTour=false;from='';entry();return true
+}
+window.addEventListener('hashchange',()=>{if(!enterDemo())home()});
+if(!enterDemo()&&!state.welcomed)welcome();

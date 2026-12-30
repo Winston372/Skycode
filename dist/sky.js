@@ -178,13 +178,14 @@ function skyPainter(canvas){
    for(let i=0;i<8;i++)rect(19+i,0,1,22+(i%3)*4+Math.floor(2*Math.sin(t*3+i)),i%3?'#45c6ee':'#d7fcf5')
   })
  }
- function airship(x,y,z,t,tilt=0){
+ function airship(x,y,z,t,tilt=0,ship=state.night){
+  const colors=(paints[ship?.paint]||paints[0]).slice(1),flag=ship?.flag||0;
   move(x,y,z,()=>{
    tiltY=tilt;
    for(let j=0;j<2;j++){
     const sign=j?1:-1;
     for(let i=0;i<12;i++){
-     rect(-28+i,-6+sign*(5+i*.53)-4,1,9,ink);rect(-27+i,-6+sign*(5+i*.53)-3,1,6,red);
+     rect(-28+i,-6+sign*(5+i*.53)-4,1,9,ink);if(i>0&&i<11)rect(-28+i,-6+sign*(5+i*.53)-3,1,6,i===4||i===5?cream:colors[1]);
     }
    }
    for(let j of [-1,1]){line(j*16,0,j*7,13,ink);line(j*8,3,j*4,13,ink)}
@@ -193,7 +194,7 @@ function skyPainter(canvas){
     let width=Math.round(22*Math.sqrt(1-v*v/121)),light=v<-6?0:v<3?1:2;
     for(let u=-width;u<=width;u++){
      let band=Math.floor((u/width+1)*3.6)%2;
-     rect(u,v-6,1,1,(band?['#fffbd5','#ffdf9d','#d2865c']:['#ffab50','#f36732','#ba4032'])[light])
+     rect(u,v-6,1,1,(band?['#fffbd5','#ffdf9d','#d2865c']:colors)[light])
     }
    }
    rect(-12,-15,10,2,cream);rect(-15,-13,3,1,cream);
@@ -202,7 +203,12 @@ function skyPainter(canvas){
    block(-12,10,24,2,gold);rect(-15,13,5,2,ink);
    let blade=Math.round(1+Math.abs(Math.cos(t*16))*4);
    block(-16,14-blade,1,blade*2,'#ffd970');rect(-24,14,6,1,cream);rect(-29,16,8,1,cream);
-   rect(3,-24,1,6,ink);rect(4,-24,7,3,'#b73339');rect(4,-24,3,1,'#ffbe53')
+   rect(3,-24,1,6,ink);if(flag===1){
+    for(let j=0;j<5;j++)rect(4,-24+j,10-Math.min(j,4-j),1,'#154891');
+    rect(5,-23,3,2,'#75f9ec')
+   }else if(flag===2){
+    for(let j=0;j<15;j++)rect(4+j,-24+Math.round(Math.sin(t*3+j*.38)),1,4,j%6===1?'#c44237':'#ffcf56')
+   }else{rect(4,-24,7,3,'#b73339');rect(4,-24,3,1,'#ffbe53')}
   })
  }
  function star(x,y,t,big=false){

@@ -19,7 +19,7 @@ function upgradeProgress(s){
   const cutoff=originalNext?missions.indexOf(originalNext):missions.length;
   s.extra=missions.slice(0,cutoff).filter(m=>m.after&&!s.done[m.id]).map(m=>m.id);
  }
- s.extra??=[];s.schema=4;
+ s.extra??=[];s.schema=6;s.night??=emptyNight();s.post??={};s.patches??={};
  return s
 }
 function nextRequired(s){

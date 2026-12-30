@@ -1,0 +1,106 @@
+/* Night post shares the stamped paper and dark blue outline of the island chart. */
+.wallet .mailLink{line-height:1.25;font-size:1rem;font-weight:800;white-space:nowrap;min-height:40px;gap:8px;color:#244167}
+.wallet .mailLink .icon{width:1.45rem}
+.sideInvite{margin:12px auto 0;color:#095674;min-height:42px;font-size:1rem;line-height:1.5}
+.postal{color:#182c50;line-height:1.65;overflow-wrap:anywhere}
+.postal button{font-weight:800;min-height:44px;line-height:1.48}
+.postal small{font-size:.92rem;line-height:1.45}
+.postal p{margin:.55rem 0 .9rem}
+.postal .paperSlip,.receiptSlip,.postHero,.stampView,.ridgeSea,.mailSrc{border:3px solid #17274c}
+.postal .paperSlip,.receiptSlip{padding:13px 17px 15px;background:#fffdf3;border:2px solid #dcbc81;box-shadow:0 3px #e8cc99}
+.postal .paperSlip{position:relative;margin:12px 0 16px}
+.postal .paperSlip:before{content:'';position:absolute;inset:0 0 auto;height:4px;background:repeating-linear-gradient(118deg,#c74943 0 10px,transparent 10px 18px,#2377a3 18px 28px,transparent 28px 36px)}
+.paperSlip b{color:#8b381b}
+.postal .paperSlip p:last-child,.postal .delivery p:last-child{margin-bottom:0}
+.postHero{position:relative;box-shadow:0 3px #caa36b;margin-bottom:18px}
+.postHero canvas,.stampView{display:block;width:100%;height:clamp(140px,24dvh,218px);image-rendering:pixelated}
+.stampView{height:clamp(120px,20dvh,186px)}
+.namePlate{position:absolute;bottom:7px;left:8px;background:#1c3158;color:#fff9d8;border:2px solid #ffdb74;padding:6px 12px;font-size:1rem;max-width:94%}
+.namePlate .icon{width:1.75rem}
+.postCTA{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:15px 0}
+.postal .learnerNav{margin-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.postal summary{font-size:1rem;line-height:1.5;cursor:pointer}
+.postal details{margin:12px 0}
+.postal .taskLine{font-size:1.08rem;font-weight:650}
+.postal .list{gap:8px;margin:12px 0}
+.postal .receiptSlip{background:#fffcdf;line-height:1.8;font-size:1rem;border-left:5px solid #22879a;white-space:pre-wrap;margin-bottom:14px}
+.postal .delivery,.dispatchMiss{padding:10px 15px;border-left:5px solid;background:#def6e9;color:#094e44;white-space:pre-wrap;line-height:1.65;margin:12px 0}
+.postal .dispatchMiss{color:#772c18;border-color:#c35436;background:#ffe1c4}
+.postal .delivery .primary{margin:10px 0 5px}
+.postal .mailSrc,.postal pre{font-family:Consolas,'SFMono-Regular','Microsoft JhengHei',monospace;font-size:1rem;line-height:1.58}
+.mailSrc{width:100%;display:block;border-radius:0;resize:vertical;min-height:100px;background:#19294e;color:#fffdf6;caret-color:#ffcc4a;padding:12px 14px;margin-top:12px;tab-size:4}
+.mailSrc::placeholder{color:#ccdeef}
+.mailSrc::selection{background:#ffce5c;color:#17254a}
+.postal .tokenBar{gap:9px;display:flex;flex-wrap:wrap;padding:10px 0}
+.postal .tokenBar button{padding:5px 12px;font-size:1rem}
+.calcLine,.shipLabel{display:flex;align-items:center;gap:14px;margin:14px 0;font-weight:700}
+.calcLine input,.shipLabel input{font-size:1rem;flex:1;min-width:0;color:#17314c;border:2px solid #395175;background:#fffef9;padding:10px;min-height:46px;border-radius:0}
+.swatches,.mailTabs,.relayStrip,.neighborRow,.pickSignals,.receipts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin:12px 0 16px}
+.swatches{grid-template-columns:repeat(3,minmax(0,1fr))}
+.swatches button,.flags button,.mailTabs button,.neighborRow span,.pickSignals button,.relayStrip span,.receipts div{padding:7px;background:#fffbef;border:2px solid #d5b276;color:#183458}
+.swatches button{display:grid;gap:2px}
+.swatches button i{display:block;height:18px;margin-bottom:5px}
+.swatches small{font-size:.88rem;font-weight:600}
+.postal [aria-pressed="true"],.mailTabs [aria-current="step"],.relayStrip .here,.neighborRow .nearest,.buoy.calculating button{color:#152749;border-color:#17264d;background:#ffda73;box-shadow:inset 0 -3px #eba341,0 2px #17264d}
+.postal button:disabled{opacity:.74}
+.flags{gap:8px;margin:9px 0 15px}
+.flags button{flex:1;padding:6px 8px}
+.telegraph,.scoreHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;background:#e2f3f0;color:#143d50;padding:10px 14px;border-left:5px solid #147388}
+.telegraph pre,.receipts pre{margin:0}
+.telegraph,.sampleStrip{margin:10px 0}
+.receipts{gap:5px}
+.receipts div{border:0;border-top:3px dashed #b4945f}
+.relayStrip{gap:6px}
+.relayStrip span{font-weight:750;padding:7px 2px}
+.relayStrip .past,.rightBox{background:#e0efe6}
+.neighborRow .probeFlash{background:#1e325b;color:#fff}
+.pickSignals{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pickSignals button{min-height:62px;padding:4px 0;font-size:.95rem}
+.pickSignals .wrongBox:not([aria-pressed=true]){border-color:#a74b32;color:#973416;background:#ffdebe}
+.training span{font-size:.94rem;line-height:1.45;padding:5px 2px;font-weight:650}
+.ridgeSea{display:grid;grid-template-columns:repeat(var(--cells),minmax(0,1fr));gap:6px;margin:12px 0;background:linear-gradient(#184169,#1e76a0 62%,#1b5c83 62%);padding:12px 10px;box-shadow:inset 0 4px #478399}
+.buoy{display:grid;align-items:center;text-align:center;gap:6px;color:#fff;font-weight:800}
+.buoy span,.buoy b{font-size:1rem;display:flex;align-items:center;justify-content:center;height:34px}
+.buoy .icon{width:100%;height:100%;max-width:56px}
+.buoy b{color:#fff2be}
+.buoy button{background:#fffdf4;color:#173157;border:2px solid #12244a;box-shadow:0 3px #12244a;font-size:1.15rem}
+.buoy button:not(:disabled){background:#ffd257;border-color:#fff4c1}
+.buoy.visited button:disabled{background:#98f6cf;opacity:1}
+.buoy.calculating button:disabled{opacity:1}
+.tableKey{text-align:center;font-size:.94rem;margin-bottom:1rem;color:#25506a}
+#calcAsk p{margin-top:4px}
+#recallForm label{display:block;font-weight:700}
+@media (max-width:1040px){header nav{gap:5px}header nav button{padding-inline:6px}.wallet{gap:8px}}
+@media (max-width:860px){header nav .icon{display:none}}
+@media (max-width:800px){header nav .icon{display:inline-block}.wallet .mailLink{font-size:.96rem;gap:4px}.wallet .mailLink .icon{width:1.1rem}}
+@media (max-width:540px){
+ .postHero canvas{height:170px}.postal .paperSlip{padding:12px;margin:12px 0}
+ .postal .mailTabs,.relayStrip,.swatches{gap:5px}
+ .mailTabs button,.relayStrip span{font-size:.91rem;padding:4px 0}
+ .pickSignals{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .postal .flags button{font-size:.94rem;padding:5px}
+ .postal .flags{gap:5px}.swatches button{padding:6px 2px}
+ .postal .postCTA .primary,.postal .calcLine .primary{padding:9px 13px}
+ .postal .delivery,.postal .dispatchMiss{padding:9px 11px}
+ .receipts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ridgeSea{gap:3px;padding:8px 3px}.buoy b,.buoy span{font-size:.85rem}
+ .buoy button{min-height:47px}
+ .neighborRow{gap:5px}
+ .neighborRow span{padding-inline:0;font-size:.9rem}
+ .postal .link{font-size:1rem}
+}
+@media (max-width:380px){.wallet .mailLink .icon,header nav .icon{display:none}.wallet .mailLink{font-size:.9rem}.wallet{gap:5px}#logo svg{width:36px}.postal .learnerNav{gap:2px}}
+@media (max-height:510px){header nav{gap:4px}header nav button{padding-inline:2px}header nav .icon,.wallet .mailLink .icon{display:none}.wallet .mailLink{font-size:.9rem}}
+@media (max-height:510px) and (max-width:680px){header nav button{font-size:.85rem}.wallet .mailLink{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.codeWords{margin:.6rem 0 1rem}
+.codeWords>div{display:flex;flex-wrap:wrap;gap:5px}
+.codeWords .wordChip{background:#223957;color:#fff7de;padding:7px 12px;min-height:42px;min-width:45px;font-family:Consolas,monospace;font-size:1rem}
+.codeWords .wordChip[aria-pressed=true]{background:#ffcf59;color:#17264d}
+.codeWords .glossHere{font-size:1rem;line-height:1.6;margin:10px 0 0;color:#084e60}
+.postal .namePlate{max-width:85%;overflow-wrap:anywhere}
+
+#dropSky{image-rendering:pixelated;display:block;width:100%;height:clamp(210px,38dvh,340px);border:3px solid #14234b;touch-action:manipulation}
+#dropNow{min-width:8.2em}
+@media(max-height:500px){#dropSky{height:160px}.dropGuide{font-size:.92rem}}
+

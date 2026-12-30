@@ -38,8 +38,9 @@ arrow:['nnnnnnnnnnnnn','nyyyyyyyyyyyn',' nnooooooonn ','  nyyyyoyyn  ','   nnooo
 star:['    n    ','   nyn   ','   nyn   ','nnnyyynnn','nwwyyyyon',' nwyoyon ','  nyyyn  ','  nyoyn  ',' nyn nyn '],
 cloud:['    nnnn    ','   nvvvvn   ','  nvwvvvvn  ',' nnvvvvvvnn ','nvvvvvvvvvvn','nvpppppyppvn',' npppyypppn ','  nnnyyynn  ','     yy     ','    y       ']
 };
-function pixel(name){
+function pixel(name,paint=0){
  let rows=sprites[name],w=Math.max(...rows.map(x=>x.length)),h=rows.length,draw='',pal={n:'#122046',y:'#ffcd4b',w:'#fff6d8',o:'#ff792c',r:'#bb3935',b:'#883f2c',g:'#1872c0',c:'#50edff',v:'#989dda',p:'#575289'};
+ if(name==="ship"&&paint&&paints[paint]){pal.o=paints[paint][2];pal.r=paints[paint][3];pal.y=paints[paint][1]}
  for(let i=0;i<h;i++)for(let j=0;j<w;){let c=rows[i][j],l=1;while(j+l<w&&rows[i][j+l]===c)l++;if(pal[c])draw+=`<rect fill="${pal[c]}" x="${j}" y="${i}" width="${l}" height="1"/>`;j+=l}
  return `<svg aria-hidden="true" class="icon sprite" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${draw}</svg>`
 }

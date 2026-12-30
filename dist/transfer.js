@@ -6,7 +6,7 @@ function downloadText(name,text,type='text/plain'){
  setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 function mergedSave(previous,source){
- if(source?.game!=='Skycode'||![2,3,4].includes(source?.schema)||!source.progress?.done)throw Error('請選擇雲島航記 v2、v3 或 v4 的存檔。');
+ if(source?.game!=='Skycode'||![2,3,4,5,6].includes(source?.schema)||!source.progress?.done)throw Error('請選擇雲島航記 v2 至 v6 的存檔。');
  const x=source.progress,s=JSON.parse(JSON.stringify(previous));
  const date=t=>typeof t==='string'&&/^\d{4}-(?:[1-9]|1[0-2])-(?:[1-9]|[12]\d|3[01])$/.test(t);
  const text=(t,n=10000)=>typeof t==='string'&&t.length>0&&t.length<=n;
@@ -48,9 +48,15 @@ function mergedSave(previous,source){
   s[k]??={};
   for(const {id} of missions)if(x[k]?.[id]===true)s[k][id]=true;
  }
+ s.discovered??={};for(const k of Object.keys(faultFiles))if(x.discovered?.[k]===true)s.discovered[k]=true;
+ s.shelf??={};for(let i=0;i<5;i++)if(x.shelf?.[i]===true)s.shelf[i]=true;
+ s.post??={};s.patches??={};
+ for(const k of [0,3])if(letterCount(s)>k&&[0,1].includes(x.post?.[k]))s.post[k]??=x.post[k];
+ for(const id of Object.keys(planes))if(text(x.patches?.[id],150))s.patches[id]??=x.patches[id];
  s.skies??={};
  for(const id of ['sky',...missions.map(m=>m.id)])if(Number.isInteger(x.skies?.[id])&&x.skies[id]>=0&&x.skies[id]<=6)s.skies[id]=Math.max(s.skies[id]||0,x.skies[id]);
  if(x.testSeen===true)s.testSeen=true;
+ mergeNight(s,source.schema===6?x.night:null);s.schema=6;
  return s
 }
 function setupTransfer(){
@@ -58,7 +64,7 @@ function setupTransfer(){
  let pending=null;
  $('#saveOut').onclick=()=>{
   const {attempt,practice,...progress}=state;
-  downloadText('Skycode-'+day()+'.json',JSON.stringify({game:'Skycode',schema:4,progress}),'application/json')
+  downloadText('Skycode-'+day()+'.json',JSON.stringify({game:'Skycode',schema:6,progress}),'application/json')
  };
  $('#saveIn').onclick=()=>picker.click();
  picker.onchange=async()=>{

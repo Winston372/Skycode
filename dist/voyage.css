@@ -1,0 +1,117 @@
+/* Shared visual grammar for hand-drawn correspondence and experiments. */
+.journalWays{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 20px}
+.journalWays button{padding:12px 6px}
+.portHook{display:block;color:#245075;font-weight:600;font-size:1rem;line-height:1.55;margin-top:4px}
+.postScene{font-size:1.08rem}
+#letterView{display:block;image-rendering:pixelated;width:100%;height:clamp(140px,25vh,230px);border:3px solid #182d52;box-shadow:0 4px #e5be7a}
+.wax{display:flex;justify-content:center;gap:16px;padding:20px 0 13px}
+.wax span{width:12px;height:12px;transform:rotate(45deg);border:2px solid #25335b;background:#eddfc5}
+.wax .burn{background:#ffb13a;box-shadow:inset 2px 2px #fff7b5,2px 2px #be591d}
+.mailText{min-height:5.8em;letter-spacing:.02em;line-height:1.9;font-weight:600;margin:0 auto 16px;max-width:33em;white-space:pre-line}
+.postFoot{text-align:center;margin-top:12px}
+.postFoot button{padding:6px}
+#postActions{gap:14px}
+#postActions button{min-width:36%;padding:11px 14px}
+#postActions .primary{background:#ffac48}
+#postActions .light{background:#b5f1de}
+.blueprint .seedTop{font-size:1.06rem;gap:9px}
+.blueprint .seedTop>span{white-space:nowrap}
+.logicTrack{display:flex;gap:9px;background:#20335a;padding:17px 12px;border:3px solid #122443;box-shadow:inset 0 4px #325080;margin:13px 0}
+.logicTrack>div{flex:1;min-width:0;border:2px solid #7088a7;background:#293f66;color:white;text-align:center;padding:9px 2px 6px;overflow-wrap:anywhere}
+.logicTrack small,.logicTrack strong{display:block}
+.logicTrack small{font-size:.94rem;color:#ceecfd;font-weight:600}
+.logicTrack strong{font:800 clamp(1.15rem,3.8vw,1.8rem)/1.5 monospace}
+.logicTrack .flash{background:#ffda77;border-color:#fff4c4;color:#142749;box-shadow:0 4px #a25a31;animation:liftIn .22s ease-out}
+.logicTrack .flash small{color:#513a1f}
+@keyframes liftIn{from{transform:translateY(4px)}to{transform:translateY(0)}}
+.logicCaption{min-height:5.3em;font-size:1.08rem;font-weight:550;line-height:1.7}
+.blueprint .demo,.patchBay .demo{overflow-wrap:anywhere;white-space:pre-wrap;font-size:1rem;margin:12px 0}
+.blueprint .choices,.patchBay .choices,.tuning .choices{display:flex;flex-wrap:wrap;gap:12px}
+.blueprint .learnerNav,.patchBay .learnerNav,.tuning .learnerNav{gap:8px;align-items:center;flex-wrap:wrap}
+.patchBay .fieldTalk,.tuning .fieldTalk{align-items:center;margin:0 0 14px}
+.patchBay .fieldTalk p,.tuning .fieldTalk p{margin:0}
+.codeFrame{background:#192e50;padding:10px 15px;color:#e8f6ff;margin:12px 0 14px;border-bottom:4px solid #0e1e3a}
+.codeFrame small{font-size:.9rem;color:#bedff9}
+.codeFrame pre{white-space:pre-wrap;overflow-wrap:anywhere;font:bold 1.1rem/1.75 Consolas,monospace;margin:4px 0 2px}
+#codeFocus{color:#192848;background:#ffe388;box-shadow:0 2px #c9903a}
+.patchEntry,.patchTools,.tokenBar,.switches{display:flex;gap:10px;align-items:center}
+.patchEntry input{width:1px;flex:1;border:2px solid #24477c;min-width:1em;padding:9px 8px;font:1.1rem/1.5 Consolas,monospace;min-height:46px;background:white;border-radius:0}
+.patchEntry button{padding:10px 15px;min-height:46px;flex-shrink:0}
+.patchTools,.tokenBar{flex-wrap:wrap}
+.patchTools button{min-height:43px;padding:5px 8px;color:#176076;text-decoration:underline;text-underline-offset:3px}
+.patchTools button:last-child{margin-left:auto}
+.patchBay details,.tuning details{margin:10px 0}
+.patchBay summary,.tuning summary{font-size:1rem;color:#1c5364}
+.patchBay label{display:block;margin-bottom:5px;font-weight:bold}
+.tokenBar{margin:12px 0}
+.tokenBar .light{font:600 1rem/1.5 monospace;padding:7px 14px;min-height:42px}
+#patchReport:not(:empty),.quickHelp{margin:9px 0 13px;border-left:4px solid #15717d;white-space:pre-wrap;overflow-wrap:anywhere;background:#def5ea;padding:10px 14px}
+#patchReport.patchMiss{background:#ffebd3;border-color:#c65625;color:#782e1b}
+#patchResult:empty{display:none}
+#patchResult button{font-size:1rem;padding:10px 13px}
+#patchReport.patchHelp{background:#e1f3ff}
+.tuning .pills{justify-content:center;margin:13px 0}
+.tuning .pills button{font-size:1rem;padding:6px 10px;min-height:42px}
+#bowl{background:#1d2f57;color:white;box-shadow:inset 0 3px #536e9b;padding:5px 0 10px}
+#bowl svg{display:block;max-height:192px;width:100%}
+.scopeKey{text-align:center;font-size:1rem;color:#ffe7a4}
+#knobReport{margin:12px 0;min-height:3.4em}
+.switches{justify-content:center;flex-wrap:wrap}
+.switches button{min-height:44px;border:2px solid #172b55;color:#fff;background:#41587a;padding:5px 11px}
+.switches button span{width:13px;height:13px;border:2px solid #192950;background:#8c9eaf}
+.switches .isLit{color:#142b54;background:#ffdc84}
+.switches .isLit span{background:#fffddd;border-color:#a05e22}
+#compareEngines{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 14px}
+.engine{background:#1b3259;color:white;text-align:center;box-shadow:inset 0 4px #486789,0 4px #112041;padding:12px 9px 9px}
+.engine strong{font-size:1rem}
+.engine small{color:#c4eaff;font-size:.94rem}
+.engine .hit{color:#99ffcf}.engine .error{color:#ffbfa7}
+.pMeter{height:12px;background:#081d3d;position:relative;margin:12px 5px}
+.pMeter:after{content:'';position:absolute;left:50%;width:2px;background:white;height:18px;top:-3px}
+.pMeter span{background:#ffc450;display:block;height:100%;transition:width .32s}
+.compareNote{font-size:1rem}
+#hiddenRow .logicTrack strong{font-size:1.1rem}
+@media(max-width:550px){
+ .journalWays button,.blueprint .choices button,.tuning .choices button{font-size:1rem;padding:9px 10px}
+ .mailText{font-size:1rem;line-height:1.7}
+ .logicTrack{gap:5px;padding:10px 5px}
+ .logicTrack small{font-size:.875rem}
+ #hiddenRow .logicTrack strong{font-size:.94rem}
+ .tuning .pills{gap:6px}.tuning .pills button{font-size:.92rem;padding:6px}
+ .switches{gap:7px}.switches button{font-size:.96rem;padding:6px}
+ .engine{padding:11px 4px 6px}
+ .patchTools,.tokenBar{gap:8px}
+ #patchResult button,.tuning .choices button{padding:9px 7px}
+ .tuning .choices{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){.logicTrack .flash,.pMeter span{animation:none;transition:none}}
+.still .logicTrack .flash,.still .pMeter span{animation:none;transition:none}
+
+.patchBay .fieldTalk,.tuning .fieldTalk{display:grid;grid-template-columns:clamp(42px,10vw,64px) minmax(0,1fr);gap:14px}
+.patchBay .fieldTalk img,.tuning .fieldTalk img{width:100%;height:auto;max-height:75px;object-fit:contain}
+.tuning .learnerNav .alt{color:white;font-weight:800}
+#firstSignal{display:block;width:100%;height:clamp(117px,22dvh,190px);image-rendering:pixelated;border:3px solid #15284a}
+.signalWords{font-size:1.04rem;font-weight:700;margin:.65em auto .5em;line-height:1.7;color:#143456}
+.letterTag{padding:5px 7px;color:#996020;background:#ffedaf}
+#rideCard .parcelText{font-size:1rem;line-height:1.5;color:#22375c}
+@media(max-width:530px){
+ .patchBay .fieldTalk p,.tuning .fieldTalk p{font-size:1rem}
+ .patchBay .fieldTalk,.tuning .fieldTalk{gap:10px;grid-template-columns:44px minmax(0,1fr)}
+ .patchEntry input{font-size:1rem}
+ .tuning .choices .primary,.tuning .choices .light{min-width:auto}
+ .patchBay .learnerNav button{font-size:1rem}
+}
+@media(max-height:500px){
+ #rideCard{max-height:72dvh;overflow:auto}
+ #letterView{height:112px}
+}
+
+#airwaves{display:block;width:100%;height:clamp(148px,25vh,216px);border:3px solid #172a50;image-rendering:pixelated}
+.waveRead{display:flex;justify-content:space-between;margin-top:18px;align-items:center;font-size:1rem}
+.waveRead b{color:#026577}
+.waveStory{min-height:5em;font-size:1.08rem;font-weight:600}
+#radioBand{width:100%;min-height:34px;margin:6px 0 12px;accent-color:#036983;cursor:ew-resize}
+
+#radioStart{left:clamp(14px,3vw,65px);right:auto}
+#radioStart[hidden]{display:none}
+@media(max-height:480px) and (max-width:560px){#radioStart{display:none}}
